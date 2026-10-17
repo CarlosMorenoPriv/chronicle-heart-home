@@ -85,6 +85,11 @@ export function FormDialog({
               )}
             </div>
           ))}
+          {!valid && (
+            <p className="text-sm text-muted-foreground">
+              Falta completar: {fields.filter((f) => f.required && !(v[f.name] ?? "").trim()).map((f) => f.label).join(", ")}
+            </p>
+          )}
           <Button type="submit" className="w-full" disabled={!valid}>
             Guardar
           </Button>
