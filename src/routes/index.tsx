@@ -1,24 +1,127 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { CalendarDays, ChevronRight, Pill, Plus, Users } from "lucide-react";
+import { AppHeader } from "@/components/AppHeader";
+import { FormDialog } from "@/components/FormDialog";
+import { Button } from "@/components/ui/button";
+import { age, setState, uid, useStore } from "@/lib/store";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Salud Compartida — Pacientes" },
+      { name: "description", content: "Control de citas, medicamentos, dietas, talla y peso compartido entre especialistas." },
+      { property: "og:title", content: "Salud Compartida — Pacientes" },
+      { property: "og:description", content: "Historial médico interdisciplinario en un solo lugar." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const s = useStore();
+  const now = new Date().toISOString();
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen">
+      <AppHeader />
+      <main className="mx-auto max-w-6xl px-4 py-8">
+        <section className="mb-8 overflow-hidden rounded-3xl bg-hero p-8 text-primary-foreground shadow-soft">
+          <h1 className="text-3xl font-semibold md:text-4xl">Un solo historial, todos los especialistas</h1>
+          <p className="mt-2 max-w-xl opacity-90">
+            Citas, medicamentos, recomendaciones, dietas y crecimiento de cada persona, visibles para todo el equipo médico.
+          </p>
+        </section>
+
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="flex items-center gap-2 text-xl font-semibold">
+            <Users className="size-5 text-primary" /> Pacientes
+          </h2>
+          <FormDialog
+            title="Nuevo paciente"
+            trigger={
+              <Button>
+                <Plus className="size-4" /> Agregar
+              </Button>
+            }
+            fields={[
+              { name: "name", label: "Nombre completo", required: true },
+              { name: "birthDate", label: "Fecha de nacimiento", type: "date", required: true },
+              { name: "sex", label: "Sexo", type: "select", options: ["F", "M"], required: true },
+              { name: "bloodType", label: "Grupo sanguíneo", placeholder: "O+" },
+              { name: "allergies", label: "Alergias" },
+              { name: "conditions", label: "Condiciones / diagnósticos", type: "textarea" },
+            ]}
+            onSubmit={(v) =>
+              setState((st) => ({
+                ...st,
+                patients: [
+                  ...st.patients,
+                  {
+                    id: uid(),
+                    name: v.name,
+                    birthDate: v.birthDate,
+                    sex: v.sex as "F" | "M",
+                    bloodType: v.bloodType,
+                    allergies: v.allergies,
+                    conditions: v.conditions,
+                    appointments: [],
+                    medications: [],
+                    recommendations: [],
+                    diets: [],
+                    measurements: [],
+                  },
+                ],
+              }))
+            }
+          />
+        </div>
+
+        {s && s.patients.length === 0 && (
+          <p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">Aún no hay pacientes. Agrega el primero.</p>
+        )}
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {s?.patients.map((p) => {
+            const next = p.appointments.filter((a) => !a.done && a.date >= now).sort((a, b) => a.date.localeCompare(b.date))[0];
+            const specialties = new Set(p.appointments.map((a) => a.specialty));
+            return (
+              <Link
+                key={p.id}
+                to="/pacientes/$id"
+                params={{ id: p.id }}
+                className="group rounded-2xl border bg-card p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-primary/40"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-11 place-items-center rounded-full bg-accent font-display font-semibold text-accent-foreground">
+                      {p.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                    </span>
+                    <div>
+                      <p className="font-semibold">{p.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {age(p.birthDate)} años · {specialties.size} especialidades
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className="size-5 text-muted-foreground transition group-hover:text-primary" />
+                </div>
+                <div className="mt-4 space-y-1.5 text-sm">
+                  <p className="flex items-center gap-2 text-muted-foreground">
+                    <CalendarDays className="size-4 text-primary" />
+                    {next ? `${new Date(next.date).toLocaleDateString("es")} · ${next.specialty}` : "Sin citas próximas"}
+                  </p>
+                  <p className="flex items-center gap-2 text-muted-foreground">
+                    <Pill className="size-4 text-primary" />
+                    {p.medications.filter((m) => m.active).length} medicamentos activos
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </main>
     </div>
   );
 }

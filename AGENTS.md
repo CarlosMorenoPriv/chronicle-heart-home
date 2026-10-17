@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Rules
+- All app data lives in the browser (localStorage) via `src/lib/store.ts`; the user chose device-only storage, no backend.

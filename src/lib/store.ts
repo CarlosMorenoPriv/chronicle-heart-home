@@ -1,0 +1,114 @@
+import { useSyncExternalStore } from "react";
+
+export type Role = "paciente" | "especialista";
+export type Author = { role: Role; name: string; specialty?: string };
+
+export type Appointment = { id: string; date: string; specialist: string; specialty: string; reason: string; notes?: string; done?: boolean };
+export type Medication = { id: string; name: string; dose: string; frequency: string; prescribedBy: string; specialty: string; start: string; end?: string; active: boolean };
+export type Recommendation = { id: string; date: string; text: string; author: Author };
+export type Diet = { id: string; date: string; title: string; details: string; author: Author };
+export type Measurement = { id: string; date: string; weight: number; height: number };
+
+export type Patient = {
+  id: string;
+  name: string;
+  birthDate: string;
+  sex: "F" | "M";
+  bloodType?: string;
+  allergies?: string;
+  conditions?: string;
+  appointments: Appointment[];
+  medications: Medication[];
+  recommendations: Recommendation[];
+  diets: Diet[];
+  measurements: Measurement[];
+};
+
+export type State = { user: Author; patients: Patient[] };
+
+const KEY = "control-medico-v1";
+export const uid = () => Math.random().toString(36).slice(2, 10);
+
+const seed: State = {
+  user: { role: "paciente", name: "Familia" },
+  patients: [
+    {
+      id: "demo1",
+      name: "María Fernanda López",
+      birthDate: "2016-04-12",
+      sex: "F",
+      bloodType: "O+",
+      allergies: "Penicilina",
+      conditions: "Asma leve",
+      appointments: [
+        { id: uid(), date: "2026-10-22T09:30", specialist: "Dra. Ana Rojas", specialty: "Pediatría", reason: "Control de crecimiento" },
+        { id: uid(), date: "2026-10-28T15:00", specialist: "Dr. Luis Paz", specialty: "Neumología", reason: "Revisión de asma" },
+        { id: uid(), date: "2026-09-10T10:00", specialist: "Lic. Sofía Vargas", specialty: "Nutrición", reason: "Plan alimentario", done: true },
+      ],
+      medications: [
+        { id: uid(), name: "Salbutamol inhalador", dose: "2 puffs", frequency: "Si hay crisis", prescribedBy: "Dr. Luis Paz", specialty: "Neumología", start: "2026-08-01", active: true },
+        { id: uid(), name: "Vitamina D", dose: "400 UI", frequency: "1 vez al día", prescribedBy: "Dra. Ana Rojas", specialty: "Pediatría", start: "2026-07-15", active: true },
+      ],
+      recommendations: [
+        { id: uid(), date: "2026-09-10", text: "Evitar bebidas azucaradas y aumentar el consumo de agua.", author: { role: "especialista", name: "Lic. Sofía Vargas", specialty: "Nutrición" } },
+        { id: uid(), date: "2026-08-01", text: "Actividad física moderada permitida; llevar inhalador siempre.", author: { role: "especialista", name: "Dr. Luis Paz", specialty: "Neumología" } },
+      ],
+      diets: [
+        { id: uid(), date: "2026-09-10", title: "Plan balanceado escolar", details: "Desayuno: avena con fruta. Almuerzo: proteína + verduras + cereal. Merienda: yogur natural. Cena ligera.", author: { role: "especialista", name: "Lic. Sofía Vargas", specialty: "Nutrición" } },
+      ],
+      measurements: [
+        { id: uid(), date: "2026-01-10", weight: 30.2, height: 132 },
+        { id: uid(), date: "2026-04-12", weight: 31.0, height: 134 },
+        { id: uid(), date: "2026-07-15", weight: 31.8, height: 136 },
+        { id: uid(), date: "2026-09-10", weight: 32.4, height: 137.5 },
+      ],
+    },
+  ],
+};
+
+let state: State | null = null;
+const listeners = new Set<() => void>();
+
+function load(): State {
+  if (state) return state;
+  try {
+    const raw = localStorage.getItem(KEY);
+    state = raw ? (JSON.parse(raw) as State) : seed;
+  } catch {
+    state = seed;
+  }
+  return state;
+}
+
+export function setState(fn: (s: State) => State) {
+  state = fn(load());
+  localStorage.setItem(KEY, JSON.stringify(state));
+  listeners.forEach((l) => l());
+}
+
+export function updatePatient(id: string, fn: (p: Patient) => Patient) {
+  setState((s) => ({ ...s, patients: s.patients.map((p) => (p.id === id ? fn(p) : p)) }));
+}
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+
+/** Returns null during server render / hydration, then the saved data. */
+export function useStore(): State | null {
+  return useSyncExternalStore(subscribe, load, () => null);
+}
+
+export function bmi(weight: number, heightCm: number) {
+  const m = heightCm / 100;
+  return m > 0 ? weight / (m * m) : 0;
+}
+
+export function age(birth: string) {
+  const b = new Date(birth);
+  const n = new Date();
+  let a = n.getFullYear() - b.getFullYear();
+  if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--;
+  return a;
+}
