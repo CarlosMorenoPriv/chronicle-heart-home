@@ -57,6 +57,15 @@ function PatientPage() {
             {p.allergies && <Badge variant="destructive">Alergias: {p.allergies}</Badge>}
           </div>
           {p.conditions && <p className="mt-3 text-sm text-muted-foreground">{p.conditions}</p>}
+          {(p.documentId || p.phone || p.emergencyContact || p.emergencyPhone) && (
+            <div className="mt-3 grid gap-1 text-sm text-muted-foreground sm:grid-cols-2">
+              {p.documentId && <p>Documento: <span className="text-foreground">{p.documentId}</span></p>}
+              {p.phone && <p>Teléfono: <span className="text-foreground">{p.phone}</span></p>}
+              {(p.emergencyContact || p.emergencyPhone) && (
+                <p>Emergencia: <span className="text-foreground">{[p.emergencyContact, p.emergencyPhone].filter(Boolean).join(" · ")}</span></p>
+              )}
+            </div>
+          )}
         </section>
 
         <Tabs defaultValue="resumen">

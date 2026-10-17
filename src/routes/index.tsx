@@ -47,8 +47,12 @@ function Index() {
             }
             fields={[
               { name: "name", label: "Nombre completo", required: true },
+              { name: "documentId", label: "Número de documento" },
               { name: "birthDate", label: "Fecha de nacimiento", type: "date", required: true },
               { name: "sex", label: "Sexo", type: "select", options: ["F", "M"], required: true },
+              { name: "phone", label: "Teléfono" },
+              { name: "emergencyContact", label: "Contacto de emergencia (nombre)" },
+              { name: "emergencyPhone", label: "Teléfono de emergencia" },
               { name: "bloodType", label: "Grupo sanguíneo", placeholder: "O+" },
               { name: "allergies", label: "Alergias" },
               { name: "conditions", label: "Condiciones / diagnósticos", type: "textarea" },
@@ -65,6 +69,10 @@ function Index() {
                     sex: v.sex as "F" | "M",
                     bloodType: v.bloodType,
                     allergies: v.allergies,
+                    documentId: v.documentId,
+                    phone: v.phone,
+                    emergencyContact: v.emergencyContact,
+                    emergencyPhone: v.emergencyPhone,
                     conditions: v.conditions,
                     appointments: [],
                     medications: [],
