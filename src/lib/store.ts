@@ -8,6 +8,9 @@ export type Medication = { id: string; name: string; dose: string; frequency: st
 export type Recommendation = { id: string; date: string; text: string; author: Author };
 export type Diet = { id: string; date: string; title: string; details: string; author: Author };
 export type Measurement = { id: string; date: string; weight: number; height: number };
+export type Control = { id: string; date: string; type: string; specialist: string; specialty: string; findings: string; nextDate?: string };
+export type Therapy = { id: string; name: string; therapist: string; specialty: string; frequency: string; sessionsPlanned: number; sessionsDone: number; start: string; notes?: string; active: boolean };
+export type Specialist = { id: string; name: string; specialty: string; phone?: string; email?: string; place?: string; schedule?: string };
 
 export type Patient = {
   id: string;
@@ -26,9 +29,20 @@ export type Patient = {
   recommendations: Recommendation[];
   diets: Diet[];
   measurements: Measurement[];
+  controls: Control[];
+  therapies: Therapy[];
 };
 
-export type State = { user: Author; patients: Patient[] };
+export type State = { user: Author; patients: Patient[]; specialists: Specialist[] };
+
+/** Fills fields added in later versions so older saved data keeps working. */
+export function normalize(raw: Partial<State>): State {
+  return {
+    user: raw.user ?? seed.user,
+    specialists: raw.specialists ?? seed.specialists,
+    patients: (raw.patients ?? []).map((p) => ({ ...p, controls: p.controls ?? [], therapies: p.therapies ?? [] })),
+  };
+}
 
 const KEY = "control-medico-v1";
 export const uid = () => Math.random().toString(36).slice(2, 10);
@@ -66,7 +80,19 @@ const seed: State = {
         { id: uid(), date: "2026-07-15", weight: 31.8, height: 136 },
         { id: uid(), date: "2026-09-10", weight: 32.4, height: 137.5 },
       ],
+      controls: [
+        { id: uid(), date: "2026-09-10", type: "Control nutricional", specialist: "Lic. Sofía Vargas", specialty: "Nutrición", findings: "Buen apego al plan. Peso dentro de lo esperado.", nextDate: "2026-11-10" },
+      ],
+      therapies: [
+        { id: uid(), name: "Terapia respiratoria", therapist: "Lic. Carla Méndez", specialty: "Fisioterapia", frequency: "2 veces por semana", sessionsPlanned: 12, sessionsDone: 5, start: "2026-09-01", active: true },
+      ],
     },
+  ],
+  specialists: [
+    { id: "sp1", name: "Dra. Ana Rojas", specialty: "Pediatría", phone: "", place: "", schedule: "Lun a Vie 8:00–12:00" },
+    { id: "sp2", name: "Dr. Luis Paz", specialty: "Neumología", schedule: "Mar y Jue 14:00–18:00" },
+    { id: "sp3", name: "Lic. Sofía Vargas", specialty: "Nutrición", schedule: "Lun, Mié, Vie 9:00–13:00" },
+    { id: "sp4", name: "Lic. Carla Méndez", specialty: "Fisioterapia", schedule: "Lun a Sáb 7:00–15:00" },
   ],
 };
 
@@ -77,7 +103,7 @@ function load(): State {
   if (state) return state;
   try {
     const raw = localStorage.getItem(KEY);
-    state = raw ? (JSON.parse(raw) as State) : seed;
+    state = raw ? normalize(JSON.parse(raw) as Partial<State>) : seed;
   } catch {
     state = seed;
   }
