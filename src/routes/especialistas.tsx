@@ -7,6 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { setState, uid, useStore, type Specialist } from "@/lib/store";
+import { DEFAULT_SPECIALTIES } from "@/lib/specialties";
+
+const OTHER = "Otra (escribir abajo)";
 
 export const Route = createFileRoute("/especialistas")({
   head: () => ({
@@ -22,9 +25,10 @@ export const Route = createFileRoute("/especialistas")({
   component: SpecialistsPage,
 });
 
-const fields = (sp?: Specialist): Field[] => [
+const fields = (opts: string[], sp?: Specialist): Field[] => [
   { name: "name", label: "Nombre", required: true, placeholder: "Dra. Ana Rojas", defaultValue: sp?.name },
-  { name: "specialty", label: "Especialidad", required: true, placeholder: "Pediatría", defaultValue: sp?.specialty },
+  { name: "specialty", label: "Especialidad", type: "select", options: [...opts, OTHER], required: true, defaultValue: sp?.specialty },
+  { name: "otherSpecialty", label: "Otra especialidad (si no está en la lista)" },
   { name: "phone", label: "Teléfono", defaultValue: sp?.phone },
   { name: "email", label: "Correo", defaultValue: sp?.email },
   { name: "place", label: "Consultorio / dirección", defaultValue: sp?.place },
@@ -34,7 +38,7 @@ const fields = (sp?: Specialist): Field[] => [
 const toSpecialist = (v: Record<string, string>, id: string): Specialist => ({
   id,
   name: v.name,
-  specialty: v.specialty,
+  specialty: v.specialty === OTHER ? v.otherSpecialty.trim() || "General" : v.specialty,
   phone: v.phone,
   email: v.email,
   place: v.place,
@@ -44,8 +48,11 @@ const toSpecialist = (v: Record<string, string>, id: string): Specialist => ({
 function SpecialistsPage() {
   const s = useStore();
   const [q, setQ] = useState("");
+  const [spec, setSpec] = useState("");
+  const all = s?.specialists ?? [];
+  const opts = [...new Set([...DEFAULT_SPECIALTIES, ...all.map((x) => x.specialty)])].sort((a, b) => a.localeCompare(b));
   const list = (s?.specialists ?? [])
-    .filter((x) => `${x.name} ${x.specialty}`.toLowerCase().includes(q.toLowerCase()))
+    .filter((x) => `${x.name} ${x.specialty}`.toLowerCase().includes(q.toLowerCase()) && (!spec || x.specialty === spec))
     .sort((a, b) => a.specialty.localeCompare(b.specialty) || a.name.localeCompare(b.name));
 
   return (
@@ -59,12 +66,20 @@ function SpecialistsPage() {
           <FormDialog
             title="Nuevo especialista"
             trigger={<Button><Plus className="size-4" /> Agregar</Button>}
-            fields={fields()}
+            fields={fields(opts)}
             onSubmit={(v) => setState((st) => ({ ...st, specialists: [...st.specialists, toSpecialist(v, uid())] }))}
           />
         </div>
         <Input className="mb-4 max-w-sm" placeholder="Buscar por nombre o especialidad…" value={q} onChange={(e) => setQ(e.target.value)} />
-        {s && list.length === 0 && <p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">No hay especialistas.</p>}
+        <div className="mb-4 flex flex-wrap gap-2">
+          <Button size="sm" variant={!spec ? "default" : "outline"} onClick={() => setSpec("")}>Todas</Button>
+          {opts.map((o) => (
+            <Button key={o} size="sm" variant={spec === o ? "default" : "outline"} onClick={() => setSpec(o)}>
+              {o} ({all.filter((x) => x.specialty === o).length})
+            </Button>
+          ))}
+        </div>
+        {s && list.length === 0 && <p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">No hay especialistas en esta especialidad todavía. Usa Agregar para registrar uno.</p>}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((sp) => (
             <div key={sp.id} className="rounded-2xl border bg-card p-5 shadow-soft">
@@ -77,7 +92,7 @@ function SpecialistsPage() {
                   <FormDialog
                     title="Editar especialista"
                     trigger={<Button size="icon" variant="ghost" aria-label="Editar"><Pencil className="size-4 text-muted-foreground" /></Button>}
-                    fields={fields(sp)}
+                    fields={fields(opts, sp)}
                     onSubmit={(v) => setState((st) => ({ ...st, specialists: st.specialists.map((x) => (x.id === sp.id ? toSpecialist(v, sp.id) : x)) }))}
                   />
                   <Button size="icon" variant="ghost" aria-label="Eliminar" onClick={() => confirm("¿Eliminar este especialista?") && setState((st) => ({ ...st, specialists: st.specialists.filter((x) => x.id !== sp.id) }))}>
