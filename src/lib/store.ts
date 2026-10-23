@@ -10,6 +10,8 @@ export type Diet = { id: string; date: string; title: string; details: string; a
 export type Measurement = { id: string; date: string; weight: number; height: number };
 export type Control = { id: string; date: string; type: string; specialist: string; specialty: string; findings: string; nextDate?: string };
 export type Therapy = { id: string; name: string; therapist: string; specialty: string; frequency: string; sessionsPlanned: number; sessionsDone: number; start: string; notes?: string; active: boolean };
+export type FollowUpTask = { id: string; text: string; owner: string; due: string; done: boolean };
+export type Consultation = { id: string; date: string; author: Author; specialty: string; notes: string; reason: string; findings: string; diagnosis: string; plan: string; tasks: FollowUpTask[] };
 export type Specialist = { id: string; name: string; specialty: string; phone?: string; email?: string; place?: string; schedule?: string };
 
 export type Patient = {
@@ -31,6 +33,7 @@ export type Patient = {
   measurements: Measurement[];
   controls: Control[];
   therapies: Therapy[];
+  consultations: Consultation[];
 };
 
 export type State = { user: Author; patients: Patient[]; specialists: Specialist[] };
@@ -40,7 +43,7 @@ export function normalize(raw: Partial<State>): State {
   return {
     user: raw.user ?? seed.user,
     specialists: raw.specialists ?? seed.specialists,
-    patients: (raw.patients ?? []).map((p) => ({ ...p, controls: p.controls ?? [], therapies: p.therapies ?? [] })),
+    patients: (raw.patients ?? []).map((p) => ({ ...p, controls: p.controls ?? [], therapies: p.therapies ?? [], consultations: p.consultations ?? [] })),
   };
 }
 
@@ -86,6 +89,7 @@ const seed: State = {
       therapies: [
         { id: uid(), name: "Terapia respiratoria", therapist: "Lic. Carla Méndez", specialty: "Fisioterapia", frequency: "2 veces por semana", sessionsPlanned: 12, sessionsDone: 5, start: "2026-09-01", active: true },
       ],
+      consultations: [],
     },
   ],
   specialists: [
