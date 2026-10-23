@@ -79,6 +79,8 @@ function Index() {
                     recommendations: [],
                     diets: [],
                     measurements: [],
+                    controls: [],
+                    therapies: [],
                   },
                 ],
               }))
