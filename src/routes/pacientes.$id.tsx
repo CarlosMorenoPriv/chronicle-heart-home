@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, CalendarDays, Check, Lightbulb, Plus, Pill, Ruler, Salad, Stethoscope, Trash2 } from "lucide-react";
+import { Activity, ArrowLeft, CalendarDays, Check, ClipboardCheck, Lightbulb, Plus, Pill, Ruler, Salad, Stethoscope, Trash2 } from "lucide-react";
+import { parseSpecialistOption, specialistOption } from "@/lib/specialists";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useMemo, useState, type ReactNode } from "react";
 import { AppHeader } from "@/components/AppHeader";
@@ -40,6 +41,7 @@ function PatientPage() {
     );
   const u = s.user;
   const up = (fn: (p: Patient) => Patient) => updatePatient(p.id, fn);
+  const spOpts = s.specialists.map(specialistOption);
 
   return (
     <div className="min-h-screen">
@@ -73,6 +75,8 @@ function PatientPage() {
             <TabsTrigger value="resumen">Resumen</TabsTrigger>
             <TabsTrigger value="citas">Citas</TabsTrigger>
             <TabsTrigger value="meds">Medicamentos</TabsTrigger>
+            <TabsTrigger value="controles">Controles</TabsTrigger>
+            <TabsTrigger value="terapias">Terapias</TabsTrigger>
             <TabsTrigger value="recs">Recomendaciones</TabsTrigger>
             <TabsTrigger value="dietas">Dietas</TabsTrigger>
             <TabsTrigger value="talla">Talla y peso</TabsTrigger>
@@ -90,12 +94,14 @@ function PatientPage() {
                   trigger={<AddBtn />}
                   fields={[
                     { name: "date", label: "Fecha y hora", type: "datetime-local", required: true },
-                    { name: "specialist", label: "Especialista", required: true, defaultValue: u.role === "especialista" ? u.name : "" },
-                    { name: "specialty", label: "Especialidad", required: true, defaultValue: u.specialty ?? "" },
+                    { name: "specialist", label: "Especialista", type: "select", options: spOpts, required: true },
                     { name: "reason", label: "Motivo", required: true },
                     { name: "notes", label: "Notas", type: "textarea" },
                   ]}
-                  onSubmit={(v) => up((x) => ({ ...x, appointments: [...x.appointments, { id: uid(), date: v.date, specialist: v.specialist, specialty: v.specialty, reason: v.reason, notes: v.notes }] }))}
+                  onSubmit={(v) => {
+                    const sp = parseSpecialistOption(v.specialist, s.specialists);
+                    up((x) => ({ ...x, appointments: [...x.appointments, { id: uid(), date: v.date, specialist: sp.name, specialty: sp.specialty, reason: v.reason, notes: v.notes }] }));
+                  }}
                 />
               }
             >
@@ -194,6 +200,81 @@ function PatientPage() {
             >
               {[...p.diets].sort((a, b) => b.date.localeCompare(a.date)).map((d) => (
                 <Row key={d.id} title={d.title} body={d.details} meta={`${fmt(d.date)} · ${authorLabel(d.author)}`} tag={d.author.specialty ?? "Paciente"} onDelete={() => up((x) => ({ ...x, diets: x.diets.filter((y) => y.id !== d.id) }))} />
+              ))}
+            </Section>
+          </TabsContent>
+
+          <TabsContent value="controles">
+            <Section
+              title="Controles"
+              icon={<ClipboardCheck className="size-5" />}
+              action={
+                <FormDialog
+                  title="Nuevo control"
+                  trigger={<AddBtn />}
+                  fields={[
+                    { name: "date", label: "Fecha", type: "date", required: true, defaultValue: today() },
+                    { name: "type", label: "Tipo de control", required: true, placeholder: "Control de crecimiento" },
+                    { name: "specialist", label: "Especialista", type: "select", options: spOpts, required: true },
+                    { name: "findings", label: "Hallazgos / resultado", type: "textarea", required: true },
+                    { name: "nextDate", label: "Próximo control (opcional)", type: "date" },
+                  ]}
+                  onSubmit={(v) => {
+                    const sp = parseSpecialistOption(v.specialist, s.specialists);
+                    up((x) => ({ ...x, controls: [...x.controls, { id: uid(), date: v.date, type: v.type, specialist: sp.name, specialty: sp.specialty, findings: v.findings, nextDate: v.nextDate || undefined }] }));
+                  }}
+                />
+              }
+            >
+              {[...p.controls].sort((a, b) => b.date.localeCompare(a.date)).map((c) => (
+                <Row key={c.id} title={c.type} body={c.findings} meta={`${fmt(c.date)} · ${c.specialist}${c.nextDate ? " · próximo: " + fmt(c.nextDate) : ""}`} tag={c.specialty} onDelete={() => up((x) => ({ ...x, controls: x.controls.filter((y) => y.id !== c.id) }))} />
+              ))}
+            </Section>
+          </TabsContent>
+
+          <TabsContent value="terapias">
+            <Section
+              title="Terapias"
+              icon={<Activity className="size-5" />}
+              action={
+                <FormDialog
+                  title="Nueva terapia"
+                  trigger={<AddBtn />}
+                  fields={[
+                    { name: "name", label: "Terapia", required: true, placeholder: "Terapia de lenguaje" },
+                    { name: "therapist", label: "Terapeuta", type: "select", options: spOpts, required: true },
+                    { name: "frequency", label: "Frecuencia", required: true, placeholder: "2 veces por semana" },
+                    { name: "sessionsPlanned", label: "Sesiones planificadas", type: "number", required: true },
+                    { name: "start", label: "Inicio", type: "date", required: true, defaultValue: today() },
+                    { name: "notes", label: "Notas", type: "textarea" },
+                  ]}
+                  onSubmit={(v) => {
+                    const sp = parseSpecialistOption(v.therapist, s.specialists);
+                    up((x) => ({ ...x, therapies: [...x.therapies, { id: uid(), name: v.name, therapist: sp.name, specialty: sp.specialty, frequency: v.frequency, sessionsPlanned: Math.max(1, +v.sessionsPlanned || 1), sessionsDone: 0, start: v.start, notes: v.notes, active: true }] }));
+                  }}
+                />
+              }
+            >
+              {[...p.therapies].sort((a, b) => Number(b.active) - Number(a.active)).map((t) => (
+                <Row
+                  key={t.id}
+                  muted={!t.active}
+                  title={`${t.name} · ${t.sessionsDone}/${t.sessionsPlanned} sesiones`}
+                  meta={`${t.frequency} · desde ${fmt(t.start)} · ${t.therapist}`}
+                  tag={t.specialty}
+                  body={t.notes}
+                  extra={
+                    <>
+                      <Button size="sm" variant="outline" disabled={!t.active || t.sessionsDone >= t.sessionsPlanned} onClick={() => up((x) => ({ ...x, therapies: x.therapies.map((y) => (y.id === t.id ? { ...y, sessionsDone: y.sessionsDone + 1 } : y)) }))}>
+                        +1 sesión
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => up((x) => ({ ...x, therapies: x.therapies.map((y) => (y.id === t.id ? { ...y, active: !y.active } : y)) }))}>
+                        {t.active ? "Finalizar" : "Reactivar"}
+                      </Button>
+                    </>
+                  }
+                  onDelete={() => up((x) => ({ ...x, therapies: x.therapies.filter((y) => y.id !== t.id) }))}
+                />
               ))}
             </Section>
           </TabsContent>
