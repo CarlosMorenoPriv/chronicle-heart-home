@@ -351,6 +351,8 @@ function Summary({ p }: { p: Patient }) {
     ...p.medications.map((m) => ({ date: m.start, sp: m.specialty, kind: "Medicamento", text: `${m.name} ${m.dose}, ${m.frequency}${m.active ? "" : " (suspendido)"}` })),
     ...p.recommendations.map((r) => ({ date: r.date, sp: r.author.specialty ?? "Paciente", kind: "Recomendación", text: r.text })),
     ...p.diets.map((d) => ({ date: d.date, sp: d.author.specialty ?? "Paciente", kind: "Dieta", text: d.title })),
+    ...p.controls.map((c) => ({ date: c.date, sp: c.specialty, kind: "Control", text: `${c.type}: ${c.findings}` })),
+    ...p.therapies.map((t) => ({ date: t.start, sp: t.specialty, kind: "Terapia", text: `${t.name} (${t.sessionsDone}/${t.sessionsPlanned} sesiones)` })),
   ]
     .filter((i) => !filter || i.sp === filter)
     .sort((a, b) => b.date.localeCompare(a.date));
