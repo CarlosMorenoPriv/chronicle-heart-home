@@ -1,3 +1,6 @@
 # Roadmap
 - [x] Especialistas, agenda, controles y terapias
 - [x] Especialidades: Somnología, Pediatría, Infectología, Fisiatría, Oncología, Cardiología
+- [ ] Notas de consulta con resumen y tareas generados por IA (revisar antes de guardar)
+- [ ] Calendario mensual y semanal de citas y controles
+- [ ] Recordatorios de próximas citas y controles (paciente y especialista)
