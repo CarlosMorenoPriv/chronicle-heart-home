@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgendaRouteImport } from './routes/agenda'
+import { Route as CalendarioRouteImport } from './routes/calendario'
 import { Route as EspecialistasRouteImport } from './routes/especialistas'
 import { Route as PacientesIdRouteImport } from './routes/pacientes.$id'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const AgendaRoute = AgendaRouteImport.update({
   id: '/agenda',
   path: '/agenda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarioRoute = CalendarioRouteImport.update({
+  id: '/calendario',
+  path: '/calendario',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EspecialistasRoute = EspecialistasRouteImport.update({
@@ -38,12 +44,14 @@ const PacientesIdRoute = PacientesIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
+  '/calendario': typeof CalendarioRoute
   '/especialistas': typeof EspecialistasRoute
   '/pacientes/$id': typeof PacientesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
+  '/calendario': typeof CalendarioRoute
   '/especialistas': typeof EspecialistasRoute
   '/pacientes/$id': typeof PacientesIdRoute
 }
@@ -51,20 +59,29 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
+  '/calendario': typeof CalendarioRoute
   '/especialistas': typeof EspecialistasRoute
   '/pacientes/$id': typeof PacientesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/agenda' | '/especialistas' | '/pacientes/$id'
+  fullPaths:
+    '/' | '/agenda' | '/calendario' | '/especialistas' | '/pacientes/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/agenda' | '/especialistas' | '/pacientes/$id'
-  id: '__root__' | '/' | '/agenda' | '/especialistas' | '/pacientes/$id'
+  to: '/' | '/agenda' | '/calendario' | '/especialistas' | '/pacientes/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/agenda'
+    | '/calendario'
+    | '/especialistas'
+    | '/pacientes/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgendaRoute: typeof AgendaRoute
+  CalendarioRoute: typeof CalendarioRoute
   EspecialistasRoute: typeof EspecialistasRoute
   PacientesIdRoute: typeof PacientesIdRoute
 }
@@ -83,6 +100,13 @@ declare module '@tanstack/react-router' {
       path: '/agenda'
       fullPath: '/agenda'
       preLoaderRoute: typeof AgendaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendario': {
+      id: '/calendario'
+      path: '/calendario'
+      fullPath: '/calendario'
+      preLoaderRoute: typeof CalendarioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/especialistas': {
@@ -105,6 +129,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgendaRoute: AgendaRoute,
+  CalendarioRoute: CalendarioRoute,
   EspecialistasRoute: EspecialistasRoute,
   PacientesIdRoute: PacientesIdRoute,
 }

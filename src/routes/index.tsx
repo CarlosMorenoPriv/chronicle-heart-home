@@ -81,6 +81,7 @@ function Index() {
                     measurements: [],
                     controls: [],
                     therapies: [],
+                    consultations: [],
                   },
                 ],
               }))
