@@ -12,6 +12,7 @@ export type Control = { id: string; date: string; type: string; specialist: stri
 export type Therapy = { id: string; name: string; therapist: string; specialty: string; frequency: string; sessionsPlanned: number; sessionsDone: number; start: string; notes?: string; active: boolean };
 export type FollowUpTask = { id: string; text: string; owner: string; due: string; done: boolean };
 export type Consultation = { id: string; date: string; author: Author; specialty: string; notes: string; reason: string; findings: string; diagnosis: string; plan: string; tasks: FollowUpTask[] };
+export type Family = { id: string; name: string; fatherConditions: string; motherConditions: string; notes?: string };
 export type Specialist = { id: string; name: string; specialty: string; phone?: string; email?: string; place?: string; schedule?: string };
 
 export type Patient = {
@@ -26,6 +27,8 @@ export type Patient = {
   emergencyContact?: string;
   emergencyPhone?: string;
   conditions?: string;
+  familyId?: string;
+  relationship?: string;
   appointments: Appointment[];
   medications: Medication[];
   recommendations: Recommendation[];
@@ -36,13 +39,14 @@ export type Patient = {
   consultations: Consultation[];
 };
 
-export type State = { user: Author; patients: Patient[]; specialists: Specialist[] };
+export type State = { user: Author; patients: Patient[]; specialists: Specialist[]; families: Family[] };
 
 /** Fills fields added in later versions so older saved data keeps working. */
 export function normalize(raw: Partial<State>): State {
   return {
     user: raw.user ?? seed.user,
     specialists: raw.specialists ?? seed.specialists,
+    families: raw.families ?? [],
     patients: (raw.patients ?? []).map((p) => ({ ...p, controls: p.controls ?? [], therapies: p.therapies ?? [], consultations: p.consultations ?? [] })),
   };
 }
@@ -61,6 +65,8 @@ const seed: State = {
       bloodType: "O+",
       allergies: "Penicilina",
       conditions: "Asma leve",
+      familyId: "fam1",
+      relationship: "Hija",
       appointments: [
         { id: uid(), date: "2026-10-22T09:30", specialist: "Dra. Ana Rojas", specialty: "Pediatría", reason: "Control de crecimiento" },
         { id: uid(), date: "2026-10-28T15:00", specialist: "Dr. Luis Paz", specialty: "Neumología", reason: "Revisión de asma" },
@@ -92,6 +98,7 @@ const seed: State = {
       consultations: [],
     },
   ],
+  families: [{ id: "fam1", name: "Familia López", fatherConditions: "Hipertensión arterial", motherConditions: "Asma, rinitis alérgica" }],
   specialists: [
     { id: "sp1", name: "Dra. Ana Rojas", specialty: "Pediatría", phone: "", place: "", schedule: "Lun a Vie 8:00–12:00" },
     { id: "sp2", name: "Dr. Luis Paz", specialty: "Neumología", schedule: "Mar y Jue 14:00–18:00" },
