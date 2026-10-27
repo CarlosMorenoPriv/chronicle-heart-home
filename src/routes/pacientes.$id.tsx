@@ -1,6 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Activity, ArrowLeft, CalendarDays, Check, ClipboardCheck, Lightbulb, Plus, Pill, Ruler, Salad, Stethoscope, Trash2 } from "lucide-react";
 import { parseSpecialistOption, specialistOption } from "@/lib/specialists";
+import { ConsultNotes } from "@/components/ConsultNotes";
+import { FamilyCard } from "@/components/FamilyCard";
+import { PatientPanel } from "@/components/PatientPanel";
+import { Reminders } from "@/components/Reminders";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useMemo, useState, type ReactNode } from "react";
 import { AppHeader } from "@/components/AppHeader";
@@ -50,29 +54,14 @@ function PatientPage() {
         <Link to="/" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary">
           <ArrowLeft className="size-4" /> Pacientes
         </Link>
-        <section className="mb-6 rounded-3xl border bg-card p-6 shadow-soft">
-          <h1 className="text-2xl font-semibold md:text-3xl">{p.name}</h1>
-          <div className="mt-3 flex flex-wrap gap-2 text-sm">
-            <Badge variant="secondary">{age(p.birthDate)} años</Badge>
-            <Badge variant="secondary">{p.sex === "F" ? "Femenino" : "Masculino"}</Badge>
-            {p.bloodType && <Badge variant="secondary">Sangre {p.bloodType}</Badge>}
-            {p.allergies && <Badge variant="destructive">Alergias: {p.allergies}</Badge>}
-          </div>
-          {p.conditions && <p className="mt-3 text-sm text-muted-foreground">{p.conditions}</p>}
-          {(p.documentId || p.phone || p.emergencyContact || p.emergencyPhone) && (
-            <div className="mt-3 grid gap-1 text-sm text-muted-foreground sm:grid-cols-2">
-              {p.documentId && <p>Documento: <span className="text-foreground">{p.documentId}</span></p>}
-              {p.phone && <p>Teléfono: <span className="text-foreground">{p.phone}</span></p>}
-              {(p.emergencyContact || p.emergencyPhone) && (
-                <p>Emergencia: <span className="text-foreground">{[p.emergencyContact, p.emergencyPhone].filter(Boolean).join(" · ")}</span></p>
-              )}
-            </div>
-          )}
-        </section>
+        <PatientPanel p={p} />
+        <FamilyCard s={s} p={p} />
+        <Reminders s={s} patientId={p.id} />
 
         <Tabs defaultValue="resumen">
           <TabsList className="mb-4 flex h-auto flex-wrap justify-start">
             <TabsTrigger value="resumen">Resumen</TabsTrigger>
+            <TabsTrigger value="consultas">Consultas</TabsTrigger>
             <TabsTrigger value="citas">Citas</TabsTrigger>
             <TabsTrigger value="meds">Medicamentos</TabsTrigger>
             <TabsTrigger value="controles">Controles</TabsTrigger>
@@ -83,6 +72,7 @@ function PatientPage() {
           </TabsList>
 
           <TabsContent value="resumen"><Summary p={p} /></TabsContent>
+          <TabsContent value="consultas"><ConsultNotes p={p} user={u} /></TabsContent>
 
           <TabsContent value="citas">
             <Section
