@@ -2,9 +2,10 @@ import { AlertTriangle, CalendarHeart, Droplet, HeartPulse, IdCard, Pencil, Phon
 import type { ReactNode } from "react";
 import { FormDialog } from "@/components/FormDialog";
 import { Button } from "@/components/ui/button";
-import { age, updatePatient, type Patient } from "@/lib/store";
+import { age, RELATIONSHIPS, updatePatient, type Family, type Patient } from "@/lib/store";
 
 export const DOCUMENT_TYPES = ["Registro civil", "Tarjeta de identidad", "Cédula de ciudadanía", "Cédula de extranjería", "Pasaporte", "Otro"];
+
 
 const fmtBirth = (d: string) => new Date(d + "T12:00").toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
 
@@ -26,8 +27,10 @@ function Box({ icon, label, value, tone }: { icon: ReactNode; label: string; val
   );
 }
 
-export function PatientPanel({ p }: { p: Patient }) {
+export function PatientPanel({ p, families = [] }: { p: Patient; families?: Family[] }) {
   const initials = p.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
+  const fam = families.find((f) => f.id === p.familyId);
+  const familyOptions = ["Ninguno", ...families.map((f) => `${f.name} · ${f.id}`)];
   return (
     <section className="mb-4 overflow-hidden rounded-3xl border bg-card shadow-soft">
       <div className="flex flex-wrap items-center gap-4 bg-hero p-6 text-primary-foreground">
@@ -53,9 +56,12 @@ export function PatientPanel({ p }: { p: Patient }) {
             { name: "phone", label: "Teléfono", defaultValue: p.phone ?? "" },
             { name: "emergencyContact", label: "Contacto de emergencia (nombre)", defaultValue: p.emergencyContact ?? "" },
             { name: "emergencyPhone", label: "Teléfono de emergencia", defaultValue: p.emergencyPhone ?? "" },
+            { name: "family", label: "Grupo familiar", type: "select", options: familyOptions, defaultValue: fam ? `${fam.name} · ${fam.id}` : "Ninguno" },
+            { name: "relationship", label: "Parentesco", type: "select", options: RELATIONSHIPS, defaultValue: p.relationship ?? "" },
           ]}
-          onSubmit={(v) =>
-            updatePatient(p.id, (x) => ({
+          onSubmit={(v) => {
+            const newFamilyId = v.family && v.family !== "Ninguno" ? v.family.split(" · ").at(-1) : undefined;
+            return updatePatient(p.id, (x) => ({
               ...x,
               name: v.name.trim(),
               documentType: v.documentType,
@@ -68,8 +74,10 @@ export function PatientPanel({ p }: { p: Patient }) {
               phone: v.phone,
               emergencyContact: v.emergencyContact,
               emergencyPhone: v.emergencyPhone,
-            }))
-          }
+              familyId: newFamilyId,
+              relationship: v.relationship || undefined,
+            }));
+          }}
         />
       </div>
 

@@ -55,6 +55,8 @@ export function normalize(raw: Partial<State>): State {
 const KEY = "control-medico-v1";
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
+export const RELATIONSHIPS = ["Padre", "Madre", "Hijo", "Hija", "Hermano", "Hermana", "Abuelo", "Abuela", "Nieto", "Nieta", "Tío", "Tía", "Primo", "Prima", "Esposo/a o pareja", "Otro"];
+
 const seed: State = {
   user: { role: "paciente", name: "Familia" },
   patients: [
