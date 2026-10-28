@@ -56,9 +56,12 @@ export function PatientPanel({ p, families = [] }: { p: Patient; families?: Fami
             { name: "phone", label: "Teléfono", defaultValue: p.phone ?? "" },
             { name: "emergencyContact", label: "Contacto de emergencia (nombre)", defaultValue: p.emergencyContact ?? "" },
             { name: "emergencyPhone", label: "Teléfono de emergencia", defaultValue: p.emergencyPhone ?? "" },
+            { name: "family", label: "Grupo familiar", type: "select", options: familyOptions, defaultValue: fam ? `${fam.name} · ${fam.id}` : "Ninguno" },
+            { name: "relationship", label: "Parentesco", type: "select", options: RELATIONSHIPS, defaultValue: p.relationship ?? "" },
           ]}
-          onSubmit={(v) =>
-            updatePatient(p.id, (x) => ({
+          onSubmit={(v) => {
+            const newFamilyId = v.family && v.family !== "Ninguno" ? v.family.split(" · ").at(-1) : undefined;
+            return updatePatient(p.id, (x) => ({
               ...x,
               name: v.name.trim(),
               documentType: v.documentType,
