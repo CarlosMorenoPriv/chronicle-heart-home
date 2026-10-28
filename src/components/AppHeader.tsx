@@ -25,7 +25,7 @@ export function AppHeader() {
           <span className="font-display text-lg font-semibold">Salud Compartida</span>
         </Link>
         <nav className="hidden items-center gap-1 text-sm sm:flex">
-          {([["/", "Pacientes"], ["/agenda", "Agenda"], ["/especialistas", "Especialistas"]] as const).map(([to, label]) => (
+          {([["/", "Pacientes"], ["/agenda", "Agenda"], ["/calendario", "Calendario"], ["/especialistas", "Especialistas"]] as const).map(([to, label]) => (
             <Link key={to} to={to} activeOptions={{ exact: true }} className="rounded-lg px-3 py-1.5 text-muted-foreground hover:text-primary" activeProps={{ className: "bg-accent text-accent-foreground" }}>
               {label}
             </Link>

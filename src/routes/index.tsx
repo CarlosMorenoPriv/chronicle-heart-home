@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, ChevronRight, Pill, Plus, Users } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { FormDialog } from "@/components/FormDialog";
+import { DOCUMENT_TYPES } from "@/components/PatientPanel";
+import { Reminders } from "@/components/Reminders";
 import { Button } from "@/components/ui/button";
 import { age, setState, uid, useStore } from "@/lib/store";
 
@@ -34,6 +36,8 @@ function Index() {
           </p>
         </section>
 
+        {s && <Reminders s={s} />}
+
         <div className="mb-4 flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-xl font-semibold">
             <Users className="size-5 text-primary" /> Pacientes
@@ -47,15 +51,16 @@ function Index() {
             }
             fields={[
               { name: "name", label: "Nombre completo", required: true },
+              { name: "documentType", label: "Tipo de documento", type: "select", options: DOCUMENT_TYPES },
               { name: "documentId", label: "Número de documento" },
               { name: "birthDate", label: "Fecha de nacimiento", type: "date", required: true },
               { name: "sex", label: "Sexo", type: "select", options: ["F", "M"], required: true },
               { name: "phone", label: "Teléfono" },
               { name: "emergencyContact", label: "Contacto de emergencia (nombre)" },
               { name: "emergencyPhone", label: "Teléfono de emergencia" },
-              { name: "bloodType", label: "Grupo sanguíneo", placeholder: "O+" },
+              { name: "bloodType", label: "Tipo de sangre", type: "select", options: ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"] },
               { name: "allergies", label: "Alergias" },
-              { name: "conditions", label: "Condiciones / diagnósticos", type: "textarea" },
+              { name: "conditions", label: "Enfermedades / diagnósticos", type: "textarea" },
             ]}
             onSubmit={(v) =>
               setState((st) => ({
@@ -69,6 +74,7 @@ function Index() {
                     sex: v.sex as "F" | "M",
                     bloodType: v.bloodType,
                     allergies: v.allergies,
+                    documentType: v.documentType,
                     documentId: v.documentId,
                     phone: v.phone,
                     emergencyContact: v.emergencyContact,

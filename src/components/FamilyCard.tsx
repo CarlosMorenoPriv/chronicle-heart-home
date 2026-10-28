@@ -4,7 +4,7 @@ import { FormDialog } from "@/components/FormDialog";
 import { Button } from "@/components/ui/button";
 import { age, setState, uid, type Patient, type State } from "@/lib/store";
 
-const RELATIONSHIPS = ["Padre", "Madre", "Hijo", "Hija", "Hermano", "Hermana", "Abuelo", "Abuela", "Pareja", "Otro"];
+const RELATIONSHIPS = ["Padre", "Madre", "Hijo", "Hija", "Hermano", "Hermana", "Abuelo", "Abuela", "Nieto", "Nieta", "Tío", "Tía", "Primo", "Prima", "Esposo/a o pareja", "Otro"];
 
 export function FamilyCard({ s, p }: { s: State; p: Patient }) {
   const navigate = useNavigate();
@@ -81,7 +81,7 @@ export function FamilyCard({ s, p }: { s: State; p: Patient }) {
               { name: "relationship", label: "Parentesco", type: "select", options: RELATIONSHIPS, required: true },
               { name: "birthDate", label: "Fecha de nacimiento", type: "date", required: true },
               { name: "sex", label: "Sexo", type: "select", options: ["F", "M"], required: true },
-              { name: "bloodType", label: "Tipo de sangre", placeholder: "O+" },
+              { name: "bloodType", label: "Tipo de sangre", type: "select", options: ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"] },
               { name: "allergies", label: "Alergias" },
               { name: "conditions", label: "Enfermedades / condiciones", type: "textarea" },
             ]}

@@ -1,7 +1,30 @@
-import { AlertTriangle, CalendarHeart, Droplet, IdCard, Phone, Siren } from "lucide-react";
-import { age, type Patient } from "@/lib/store";
+import { AlertTriangle, CalendarHeart, Droplet, HeartPulse, IdCard, Pencil, Phone, Siren } from "lucide-react";
+import type { ReactNode } from "react";
+import { FormDialog } from "@/components/FormDialog";
+import { Button } from "@/components/ui/button";
+import { age, updatePatient, type Patient } from "@/lib/store";
+
+export const DOCUMENT_TYPES = ["Registro civil", "Tarjeta de identidad", "Cédula de ciudadanía", "Cédula de extranjería", "Pasaporte", "Otro"];
 
 const fmtBirth = (d: string) => new Date(d + "T12:00").toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
+
+function Box({ icon, label, value, tone }: { icon: ReactNode; label: string; value: string; tone: "plain" | "primary" | "danger" | "warn" }) {
+  const cls = {
+    plain: "border bg-muted/40",
+    primary: "border-2 border-primary bg-primary/10",
+    danger: "border-2 border-destructive bg-destructive/10",
+    warn: "border-2 border-chart-4 bg-chart-4/10",
+  }[tone];
+  return (
+    <div className={`flex items-start gap-3 rounded-2xl p-4 ${cls}`}>
+      <span className="mt-0.5 shrink-0">{icon}</span>
+      <div className="min-w-0">
+        <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+        <p className="whitespace-pre-line break-words font-semibold">{value}</p>
+      </div>
+    </div>
+  );
+}
 
 export function PatientPanel({ p }: { p: Patient }) {
   const initials = p.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
@@ -15,35 +38,50 @@ export function PatientPanel({ p }: { p: Patient }) {
             {p.sex === "F" ? "Femenino" : "Masculino"} · {age(p.birthDate)} años{p.relationship ? ` · ${p.relationship}` : ""}
           </p>
         </div>
+        <FormDialog
+          title="Editar datos del paciente"
+          trigger={<Button variant="secondary" size="sm"><Pencil className="size-4" /> Editar datos</Button>}
+          fields={[
+            { name: "name", label: "Nombre completo", required: true, defaultValue: p.name },
+            { name: "documentType", label: "Tipo de documento", type: "select", options: DOCUMENT_TYPES, defaultValue: p.documentType ?? "" },
+            { name: "documentId", label: "Número de documento", defaultValue: p.documentId ?? "" },
+            { name: "birthDate", label: "Fecha de nacimiento", type: "date", required: true, defaultValue: p.birthDate },
+            { name: "sex", label: "Sexo", type: "select", options: ["F", "M"], required: true, defaultValue: p.sex },
+            { name: "bloodType", label: "Tipo de sangre", type: "select", options: ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"], defaultValue: p.bloodType ?? "" },
+            { name: "allergies", label: "Alergias", type: "textarea", defaultValue: p.allergies ?? "" },
+            { name: "conditions", label: "Enfermedades / diagnósticos", type: "textarea", defaultValue: p.conditions ?? "" },
+            { name: "phone", label: "Teléfono", defaultValue: p.phone ?? "" },
+            { name: "emergencyContact", label: "Contacto de emergencia (nombre)", defaultValue: p.emergencyContact ?? "" },
+            { name: "emergencyPhone", label: "Teléfono de emergencia", defaultValue: p.emergencyPhone ?? "" },
+          ]}
+          onSubmit={(v) =>
+            updatePatient(p.id, (x) => ({
+              ...x,
+              name: v.name.trim(),
+              documentType: v.documentType,
+              documentId: v.documentId,
+              birthDate: v.birthDate,
+              sex: v.sex as "F" | "M",
+              bloodType: v.bloodType,
+              allergies: v.allergies,
+              conditions: v.conditions,
+              phone: v.phone,
+              emergencyContact: v.emergencyContact,
+              emergencyPhone: v.emergencyPhone,
+            }))
+          }
+        />
       </div>
 
-      <div className="grid gap-3 p-5 md:grid-cols-3">
-        <div className="flex items-center gap-3 rounded-2xl border bg-muted/40 p-4">
-          <CalendarHeart className="size-6 shrink-0 text-primary" />
-          <div>
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">Fecha de nacimiento</p>
-            <p className="font-semibold">{fmtBirth(p.birthDate)}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 rounded-2xl border-2 border-primary bg-primary/10 p-4">
-          <Droplet className="size-7 shrink-0 fill-primary text-primary" />
-          <div>
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">Tipo de sangre</p>
-            <p className="font-display text-2xl font-bold text-primary">{p.bloodType || "Sin registrar"}</p>
-          </div>
-        </div>
-        <div className={`flex items-center gap-3 rounded-2xl border-2 p-4 ${p.allergies ? "border-destructive bg-destructive/10" : "bg-muted/40"}`}>
-          <AlertTriangle className={`size-7 shrink-0 ${p.allergies ? "text-destructive" : "text-muted-foreground"}`} />
-          <div>
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">Alergias</p>
-            <p className={`font-semibold ${p.allergies ? "text-destructive" : "text-muted-foreground"}`}>{p.allergies || "Ninguna registrada"}</p>
-          </div>
-        </div>
+      <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4">
+        <Box icon={<CalendarHeart className="size-6 text-primary" />} label="Fecha de nacimiento" value={fmtBirth(p.birthDate)} tone="plain" />
+        <Box icon={<Droplet className="size-6 fill-primary text-primary" />} label="Tipo de sangre" value={p.bloodType || "Sin registrar"} tone="primary" />
+        <Box icon={<AlertTriangle className={`size-6 ${p.allergies ? "text-destructive" : "text-muted-foreground"}`} />} label="Alergias" value={p.allergies || "Ninguna registrada"} tone={p.allergies ? "danger" : "plain"} />
+        <Box icon={<HeartPulse className="size-6 text-chart-4" />} label="Enfermedades" value={p.conditions || "Ninguna registrada"} tone={p.conditions ? "warn" : "plain"} />
       </div>
 
       <div className="grid gap-x-6 gap-y-2 border-t px-5 py-4 text-sm sm:grid-cols-2">
-        {p.conditions && <p className="sm:col-span-2"><span className="text-muted-foreground">Condiciones: </span>{p.conditions}</p>}
-        <p className="flex items-center gap-2"><IdCard className="size-4 text-primary" /><span className="text-muted-foreground">Documento:</span> {p.documentId || "—"}</p>
+        <p className="flex items-center gap-2"><IdCard className="size-4 text-primary" /><span className="text-muted-foreground">{p.documentType || "Documento"}:</span> {p.documentId || "—"}</p>
         <p className="flex items-center gap-2"><Phone className="size-4 text-primary" /><span className="text-muted-foreground">Teléfono:</span> {p.phone || "—"}</p>
         <p className="flex items-center gap-2 sm:col-span-2"><Siren className="size-4 text-primary" /><span className="text-muted-foreground">Emergencia:</span> {[p.emergencyContact, p.emergencyPhone].filter(Boolean).join(" · ") || "—"}</p>
       </div>
