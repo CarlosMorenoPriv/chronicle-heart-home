@@ -54,7 +54,7 @@ function PatientPage() {
         <Link to="/" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary">
           <ArrowLeft className="size-4" /> Pacientes
         </Link>
-        <PatientPanel p={p} />
+        <PatientPanel p={p} families={s.families} />
         <FamilyCard s={s} p={p} />
         <Reminders s={s} patientId={p.id} />
 
