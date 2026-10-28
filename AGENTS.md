@@ -11,3 +11,4 @@
 
 ## Rules
 - All app data lives in the browser (localStorage) via `src/lib/store.ts`; the user chose device-only storage, no backend.
+- AI calls (consultation summaries) go through a createServerFn in `src/lib/*.functions.ts` that dynamically imports a `*.server.ts` helper using Lovable AI Gateway; keeps the API key server-side while the rest of the data stays in the browser.

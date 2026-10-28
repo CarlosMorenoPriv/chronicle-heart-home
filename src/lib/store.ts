@@ -22,6 +22,7 @@ export type Patient = {
   sex: "F" | "M";
   bloodType?: string;
   allergies?: string;
+  documentType?: string;
   documentId?: string;
   phone?: string;
   emergencyContact?: string;
