@@ -74,8 +74,10 @@ export function PatientPanel({ p, families = [] }: { p: Patient; families?: Fami
               phone: v.phone,
               emergencyContact: v.emergencyContact,
               emergencyPhone: v.emergencyPhone,
-            }))
-          }
+              familyId: newFamilyId,
+              relationship: v.relationship || undefined,
+            }));
+          }}
         />
       </div>
 
