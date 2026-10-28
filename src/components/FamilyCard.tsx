@@ -2,9 +2,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Pencil, Plus, UserPlus, Users } from "lucide-react";
 import { FormDialog } from "@/components/FormDialog";
 import { Button } from "@/components/ui/button";
-import { age, setState, uid, type Patient, type State } from "@/lib/store";
+import { age, RELATIONSHIPS, setState, uid, type Patient, type State } from "@/lib/store";
 
-const RELATIONSHIPS = ["Padre", "Madre", "Hijo", "Hija", "Hermano", "Hermana", "Abuelo", "Abuela", "Nieto", "Nieta", "Tío", "Tía", "Primo", "Prima", "Esposo/a o pareja", "Otro"];
 
 export function FamilyCard({ s, p }: { s: State; p: Patient }) {
   const navigate = useNavigate();
