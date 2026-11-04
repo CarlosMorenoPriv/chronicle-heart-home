@@ -81,17 +81,17 @@ export function PatientPanel({ p, families = [] }: { p: Patient; families?: Fami
         />
       </div>
 
-      <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <Box icon={<CalendarHeart className="size-6 text-primary" />} label="Fecha de nacimiento" value={fmtBirth(p.birthDate)} tone="plain" />
-        <Box icon={<Droplet className="size-6 fill-primary text-primary" />} label="Tipo de sangre" value={p.bloodType || "Sin registrar"} tone="primary" />
-        <Box icon={<AlertTriangle className={`size-6 ${p.allergies ? "text-destructive" : "text-muted-foreground"}`} />} label="Alergias" value={p.allergies || "Ninguna registrada"} tone={p.allergies ? "danger" : "plain"} />
-        <Box icon={<HeartPulse className="size-6 text-chart-4" />} label="Enfermedades" value={p.conditions || "Ninguna registrada"} tone={p.conditions ? "warn" : "plain"} />
-      </div>
-
-      <div className="grid gap-x-6 gap-y-2 border-t px-5 py-4 text-sm sm:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-2 border-b px-5 py-4 text-sm sm:grid-cols-2">
         <p className="flex items-center gap-2"><IdCard className="size-4 text-primary" /><span className="text-muted-foreground">{p.documentType || "Documento"}:</span> {p.documentId || "—"}</p>
+        <p className="flex items-center gap-2"><CalendarHeart className="size-4 text-primary" /><span className="text-muted-foreground">Fecha de nacimiento:</span> {fmtBirth(p.birthDate)}</p>
+        <p className="flex items-center gap-2"><Droplet className="size-4 fill-primary text-primary" /><span className="text-muted-foreground">Tipo de sangre:</span> <span className="rounded-md bg-primary/10 px-2 font-semibold text-primary">{p.bloodType || "Sin registrar"}</span></p>
         <p className="flex items-center gap-2"><Phone className="size-4 text-primary" /><span className="text-muted-foreground">Teléfono:</span> {p.phone || "—"}</p>
         <p className="flex items-center gap-2 sm:col-span-2"><Siren className="size-4 text-primary" /><span className="text-muted-foreground">Emergencia:</span> {[p.emergencyContact, p.emergencyPhone].filter(Boolean).join(" · ") || "—"}</p>
+      </div>
+
+      <div className="grid gap-3 p-5 sm:grid-cols-2">
+        <Box icon={<AlertTriangle className={`size-6 ${p.allergies ? "text-destructive" : "text-muted-foreground"}`} />} label="Alergias" value={p.allergies || "Ninguna registrada"} tone={p.allergies ? "danger" : "plain"} />
+        <Box icon={<HeartPulse className="size-6 text-chart-4" />} label="Enfermedades" value={p.conditions || "Ninguna registrada"} tone={p.conditions ? "warn" : "plain"} />
       </div>
     </section>
   );
