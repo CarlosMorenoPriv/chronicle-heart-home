@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Pencil, Plus, UserPlus, Users } from "lucide-react";
 import { FormDialog } from "@/components/FormDialog";
 import { Button } from "@/components/ui/button";
+import { relativeTie, TIE_ORDER, tieGroup } from "@/lib/family";
 import { age, RELATIONSHIPS, setState, uid, type Patient, type State } from "@/lib/store";
 
 
@@ -115,7 +116,32 @@ export function FamilyCard({ s, p }: { s: State; p: Patient }) {
         </div>
       </div>
 
-      <p className="mb-2 text-sm font-medium">Miembros ({members.length})</p>
+      <p className="mb-2 text-sm font-medium">Lazos familiares de {p.name.split(" ")[0]} ({members.length - 1})</p>
+      {(() => {
+        const others = members.filter((m) => m.id !== p.id).map((m) => ({ m, tie: relativeTie(p, m) }));
+        const groups = TIE_ORDER.map((g) => ({ g, items: others.filter((o) => tieGroup(o.tie) === g) })).filter((x) => x.items.length);
+        if (!groups.length) return <p className="mb-4 text-sm text-muted-foreground">Aún no hay otros miembros. Usa “Agregar miembro”.</p>;
+        return (
+          <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {groups.map(({ g, items }) => (
+              <div key={g} className="rounded-2xl border p-3">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-primary">{g}</p>
+                <ul className="space-y-1">
+                  {items.map(({ m, tie }) => (
+                    <li key={m.id}>
+                      <Link to="/pacientes/$id" params={{ id: m.id }} className="flex justify-between gap-2 rounded-lg px-2 py-1 text-sm hover:bg-accent">
+                        <span className="font-medium">{m.name}</span>
+                        <span className="text-muted-foreground">{tie}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
+      <p className="mb-2 text-sm font-medium">Todos los miembros ({members.length})</p>
       <div className="flex flex-wrap gap-2">
         {members.map((m) => (
           <Link
