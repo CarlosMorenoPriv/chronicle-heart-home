@@ -2,7 +2,7 @@ import { AlertTriangle, CalendarHeart, Droplet, HeartPulse, IdCard, Pencil, Phon
 import type { ReactNode } from "react";
 import { FormDialog } from "@/components/FormDialog";
 import { Button } from "@/components/ui/button";
-import { age, RELATIONSHIPS, uid, updatePatient, type Family, type Patient } from "@/lib/store";
+import { age, lastMeasurement, RELATIONSHIPS, uid, updatePatient, type Family, type Patient } from "@/lib/store";
 
 export const DOCUMENT_TYPES = ["Registro civil", "Tarjeta de identidad", "Cédula de ciudadanía", "Cédula de extranjería", "Pasaporte", "Otro"];
 
