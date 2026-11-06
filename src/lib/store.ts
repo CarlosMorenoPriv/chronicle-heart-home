@@ -144,8 +144,14 @@ export function useStore(): State | null {
   return useSyncExternalStore(subscribe, load, () => null);
 }
 
-export function bmi(weight: number, heightCm: number) {  const m = heightCm / 100;
+export function bmi(weight: number, heightCm: number) {
+  const m = heightCm / 100;
   return m > 0 ? weight / (m * m) : 0;
+}
+
+/** The most recent weight/height record, by date. Returns undefined if nothing measured. */
+export function lastMeasurement(p: Patient): Measurement | undefined {
+  return [...p.measurements].sort((a, b) => b.date.localeCompare(a.date))[0];
 }
 
 export function age(birth: string) {
