@@ -105,9 +105,9 @@ export function PatientPanel({ p, families = [] }: { p: Patient; families?: Fami
         <p className="flex items-center gap-2"><IdCard className="size-4 text-primary" /><span className="text-muted-foreground">{p.documentType || "Documento"}:</span> {p.documentId || "—"}</p>
         <p className="flex items-center gap-2"><CalendarHeart className="size-4 text-primary" /><span className="text-muted-foreground">Fecha de nacimiento:</span> {fmtBirth(p.birthDate)}</p>
         <p className="flex items-center gap-2"><Droplet className="size-4 fill-primary text-primary" /><span className="text-muted-foreground">Tipo de sangre:</span> <span className="rounded-md bg-primary/10 px-2 font-semibold text-primary">{p.bloodType || "Sin registrar"}</span></p>
+        <p className="flex items-center gap-2"><Phone className="size-4 text-primary" /><span className="text-muted-foreground">Teléfono:</span> {p.phone || "—"}</p>
         <p className="flex items-center gap-2"><Scale className="size-4 text-primary" /><span className="text-muted-foreground">Peso:</span> <span className="font-semibold">{last ? `${last.weight} kg` : "Sin registrar"}</span>{last && <span className="text-xs text-muted-foreground">({fmtShort(last.date)})</span>}</p>
         <p className="flex items-center gap-2"><Ruler className="size-4 text-primary" /><span className="text-muted-foreground">Talla:</span> <span className="font-semibold">{last ? `${last.height} cm` : "Sin registrar"}</span>{last && <span className="text-xs text-muted-foreground">({fmtShort(last.date)})</span>}</p>
-        <p className="flex items-center gap-2"><Phone className="size-4 text-primary" /><span className="text-muted-foreground">Teléfono:</span> {p.phone || "—"}</p>
         <p className="flex items-center gap-2 sm:col-span-2"><Siren className="size-4 text-primary" /><span className="text-muted-foreground">Emergencia:</span> {[p.emergencyContact, p.emergencyPhone].filter(Boolean).join(" · ") || "—"}</p>
       </div>
 
