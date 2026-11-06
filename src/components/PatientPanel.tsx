@@ -33,6 +33,7 @@ export function PatientPanel({ p, families = [] }: { p: Patient; families?: Fami
   const initials = p.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
   const fam = families.find((f) => f.id === p.familyId);
   const familyOptions = ["Ninguno", ...families.map((f) => `${f.name} · ${f.id}`)];
+  const last = [...p.measurements].sort((a, b) => b.date.localeCompare(a.date))[0];
   return (
     <section className="mb-4 overflow-hidden rounded-3xl border bg-card shadow-soft">
       <div className="flex flex-wrap items-center gap-4 bg-hero p-6 text-primary-foreground">
