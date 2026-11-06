@@ -1,13 +1,15 @@
-import { AlertTriangle, CalendarHeart, Droplet, HeartPulse, IdCard, Pencil, Phone, Siren } from "lucide-react";
+import { AlertTriangle, CalendarHeart, Droplet, HeartPulse, IdCard, Pencil, Phone, Ruler, Scale, Siren } from "lucide-react";
 import type { ReactNode } from "react";
 import { FormDialog } from "@/components/FormDialog";
 import { Button } from "@/components/ui/button";
-import { age, RELATIONSHIPS, updatePatient, type Family, type Patient } from "@/lib/store";
+import { age, RELATIONSHIPS, uid, updatePatient, type Family, type Patient } from "@/lib/store";
 
 export const DOCUMENT_TYPES = ["Registro civil", "Tarjeta de identidad", "Cédula de ciudadanía", "Cédula de extranjería", "Pasaporte", "Otro"];
 
 
 const fmtBirth = (d: string) => new Date(d + "T12:00").toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
+const fmtShort = (d: string) => new Date(d.length === 10 ? d + "T12:00" : d).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" });
+const today = () => new Date().toISOString().slice(0, 10);
 
 function Box({ icon, label, value, tone }: { icon: ReactNode; label: string; value: string; tone: "plain" | "primary" | "danger" | "warn" }) {
   const cls = {
