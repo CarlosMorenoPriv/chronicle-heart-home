@@ -8,3 +8,5 @@
 - [x] Grupo familiar: miembros con perfil propio y enfermedades de los padres (padres, hijos, hermanos…)
 - [x] Alergias y enfermedades en casillas separadas en la misma fila
 - [x] Editar datos del paciente (incluye tipo de documento, ej. Tarjeta de identidad)
+- [x] Peso y talla (última medición) en el panel de datos del paciente
+- [x] Grupo familiar como bloque desplegable/plegable para ocupar menos pantalla

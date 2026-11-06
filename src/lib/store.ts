@@ -149,6 +149,11 @@ export function bmi(weight: number, heightCm: number) {
   return m > 0 ? weight / (m * m) : 0;
 }
 
+/** The most recent weight/height record, by date. Returns undefined if nothing measured. */
+export function lastMeasurement(p: Patient): Measurement | undefined {
+  return [...p.measurements].sort((a, b) => b.date.localeCompare(a.date))[0];
+}
+
 export function age(birth: string) {
   const b = new Date(birth);
   const n = new Date();

@@ -1,13 +1,15 @@
-import { AlertTriangle, CalendarHeart, Droplet, HeartPulse, IdCard, Pencil, Phone, Siren } from "lucide-react";
+import { AlertTriangle, CalendarHeart, Droplet, HeartPulse, IdCard, Pencil, Phone, Ruler, Scale, Siren } from "lucide-react";
 import type { ReactNode } from "react";
 import { FormDialog } from "@/components/FormDialog";
 import { Button } from "@/components/ui/button";
-import { age, RELATIONSHIPS, updatePatient, type Family, type Patient } from "@/lib/store";
+import { age, lastMeasurement, RELATIONSHIPS, uid, updatePatient, type Family, type Patient } from "@/lib/store";
 
 export const DOCUMENT_TYPES = ["Registro civil", "Tarjeta de identidad", "Cédula de ciudadanía", "Cédula de extranjería", "Pasaporte", "Otro"];
 
 
 const fmtBirth = (d: string) => new Date(d + "T12:00").toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
+const fmtShort = (d: string) => new Date(d.length === 10 ? d + "T12:00" : d).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" });
+const today = () => new Date().toISOString().slice(0, 10);
 
 function Box({ icon, label, value, tone }: { icon: ReactNode; label: string; value: string; tone: "plain" | "primary" | "danger" | "warn" }) {
   const cls = {
@@ -31,6 +33,7 @@ export function PatientPanel({ p, families = [] }: { p: Patient; families?: Fami
   const initials = p.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
   const fam = families.find((f) => f.id === p.familyId);
   const familyOptions = ["Ninguno", ...families.map((f) => `${f.name} · ${f.id}`)];
+  const last = lastMeasurement(p);
   return (
     <section className="mb-4 overflow-hidden rounded-3xl border bg-card shadow-soft">
       <div className="flex flex-wrap items-center gap-4 bg-hero p-6 text-primary-foreground">
@@ -41,9 +44,25 @@ export function PatientPanel({ p, families = [] }: { p: Patient; families?: Fami
             {p.sex === "F" ? "Femenino" : "Masculino"} · {age(p.birthDate)} años{p.relationship ? ` · ${p.relationship}` : ""}
           </p>
         </div>
-        <FormDialog
-          title="Editar datos del paciente"
-          trigger={<Button variant="secondary" size="sm"><Pencil className="size-4" /> Editar datos</Button>}
+        <div className="flex flex-wrap items-center gap-2">
+          <FormDialog
+            title="Registrar peso y talla"
+            trigger={<Button variant="secondary" size="sm"><Scale className="size-4" /> Peso y talla</Button>}
+            fields={[
+              { name: "date", label: "Fecha", type: "date", required: true, defaultValue: today() },
+              { name: "weight", label: "Peso (kg)", type: "number", required: true, placeholder: "32.4" },
+              { name: "height", label: "Talla (cm)", type: "number", required: true, placeholder: "137.5" },
+            ]}
+            onSubmit={(v) =>
+              updatePatient(p.id, (x) => ({
+                ...x,
+                measurements: [...x.measurements, { id: uid(), date: v.date, weight: +v.weight, height: +v.height }],
+              }))
+            }
+          />
+          <FormDialog
+            title="Editar datos del paciente"
+            trigger={<Button variant="secondary" size="sm"><Pencil className="size-4" /> Editar datos</Button>}
           fields={[
             { name: "name", label: "Nombre completo", required: true, defaultValue: p.name },
             { name: "documentType", label: "Tipo de documento", type: "select", options: DOCUMENT_TYPES, defaultValue: p.documentType ?? "" },
@@ -78,7 +97,8 @@ export function PatientPanel({ p, families = [] }: { p: Patient; families?: Fami
               relationship: v.relationship || undefined,
             }));
           }}
-        />
+          />
+        </div>
       </div>
 
       <div className="grid gap-x-6 gap-y-2 border-b px-5 py-4 text-sm sm:grid-cols-2">
@@ -86,6 +106,8 @@ export function PatientPanel({ p, families = [] }: { p: Patient; families?: Fami
         <p className="flex items-center gap-2"><CalendarHeart className="size-4 text-primary" /><span className="text-muted-foreground">Fecha de nacimiento:</span> {fmtBirth(p.birthDate)}</p>
         <p className="flex items-center gap-2"><Droplet className="size-4 fill-primary text-primary" /><span className="text-muted-foreground">Tipo de sangre:</span> <span className="rounded-md bg-primary/10 px-2 font-semibold text-primary">{p.bloodType || "Sin registrar"}</span></p>
         <p className="flex items-center gap-2"><Phone className="size-4 text-primary" /><span className="text-muted-foreground">Teléfono:</span> {p.phone || "—"}</p>
+        <p className="flex items-center gap-2"><Scale className="size-4 text-primary" /><span className="text-muted-foreground">Peso:</span> <span className="font-semibold">{last ? `${last.weight} kg` : "Sin registrar"}</span>{last && <span className="text-xs text-muted-foreground">({fmtShort(last.date)})</span>}</p>
+        <p className="flex items-center gap-2"><Ruler className="size-4 text-primary" /><span className="text-muted-foreground">Talla:</span> <span className="font-semibold">{last ? `${last.height} cm` : "Sin registrar"}</span>{last && <span className="text-xs text-muted-foreground">({fmtShort(last.date)})</span>}</p>
         <p className="flex items-center gap-2 sm:col-span-2"><Siren className="size-4 text-primary" /><span className="text-muted-foreground">Emergencia:</span> {[p.emergencyContact, p.emergencyPhone].filter(Boolean).join(" · ") || "—"}</p>
       </div>
 
