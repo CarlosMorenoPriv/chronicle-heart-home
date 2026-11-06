@@ -44,9 +44,25 @@ export function PatientPanel({ p, families = [] }: { p: Patient; families?: Fami
             {p.sex === "F" ? "Femenino" : "Masculino"} · {age(p.birthDate)} años{p.relationship ? ` · ${p.relationship}` : ""}
           </p>
         </div>
-        <FormDialog
-          title="Editar datos del paciente"
-          trigger={<Button variant="secondary" size="sm"><Pencil className="size-4" /> Editar datos</Button>}
+        <div className="flex flex-wrap items-center gap-2">
+          <FormDialog
+            title="Registrar peso y talla"
+            trigger={<Button variant="secondary" size="sm"><Scale className="size-4" /> Peso y talla</Button>}
+            fields={[
+              { name: "date", label: "Fecha", type: "date", required: true, defaultValue: today() },
+              { name: "weight", label: "Peso (kg)", type: "number", required: true, placeholder: "32.4" },
+              { name: "height", label: "Talla (cm)", type: "number", required: true, placeholder: "137.5" },
+            ]}
+            onSubmit={(v) =>
+              updatePatient(p.id, (x) => ({
+                ...x,
+                measurements: [...x.measurements, { id: uid(), date: v.date, weight: +v.weight, height: +v.height }],
+              }))
+            }
+          />
+          <FormDialog
+            title="Editar datos del paciente"
+            trigger={<Button variant="secondary" size="sm"><Pencil className="size-4" /> Editar datos</Button>}
           fields={[
             { name: "name", label: "Nombre completo", required: true, defaultValue: p.name },
             { name: "documentType", label: "Tipo de documento", type: "select", options: DOCUMENT_TYPES, defaultValue: p.documentType ?? "" },
