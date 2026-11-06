@@ -144,8 +144,7 @@ export function useStore(): State | null {
   return useSyncExternalStore(subscribe, load, () => null);
 }
 
-export function bmi(weight: number, heightCm: number) {
-  const m = heightCm / 100;
+export function bmi(weight: number, heightCm: number) {  const m = heightCm / 100;
   return m > 0 ? weight / (m * m) : 0;
 }
 

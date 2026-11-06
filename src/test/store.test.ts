@@ -7,8 +7,7 @@ describe("bmi", () => {
   });
 });
 
-import { normalize } from "@/lib/store";
-describe("normalize", () => {
+import { normalize } from "@/lib/store";describe("normalize", () => {
   it("agrega controles y terapias vacíos a datos guardados antiguos", () => {
     const s = normalize({ patients: [{ id: "a" } as never] });
     expect(s.patients[0]!.controls).toEqual([]);
