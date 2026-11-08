@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Clock, Mail, MapPin, Pencil, Phone, Plus, Stethoscope, Trash2 } from "lucide-react";
+import { Clock, Mail, MapPin, Pencil, Phone, Plus, Search, Stethoscope, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { FormDialog, type Field } from "@/components/FormDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { matchesQuery } from "@/lib/search";
 import { setState, uid, useStore, type Specialist } from "@/lib/store";
 import { DEFAULT_SPECIALTIES } from "@/lib/specialties";
 
@@ -52,7 +53,7 @@ function SpecialistsPage() {
   const all = s?.specialists ?? [];
   const opts = [...new Set([...DEFAULT_SPECIALTIES, ...all.map((x) => x.specialty)])].sort((a, b) => a.localeCompare(b));
   const list = (s?.specialists ?? [])
-    .filter((x) => `${x.name} ${x.specialty}`.toLowerCase().includes(q.toLowerCase()) && (!spec || x.specialty === spec))
+    .filter((x) => matchesQuery(`${x.name} ${x.specialty}`, q) && (!spec || x.specialty === spec))
     .sort((a, b) => a.specialty.localeCompare(b.specialty) || a.name.localeCompare(b.name));
 
   return (
@@ -70,7 +71,16 @@ function SpecialistsPage() {
             onSubmit={(v) => setState((st) => ({ ...st, specialists: [...st.specialists, toSpecialist(v, uid())] }))}
           />
         </div>
-        <Input className="mb-4 max-w-sm" placeholder="Buscar por nombre o especialidad…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="relative mb-4 max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            className="pl-9"
+            placeholder="Buscar por nombre, apellido o especialidad…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            aria-label="Buscar especialista"
+          />
+        </div>
         <div className="mb-4 flex flex-wrap gap-2">
           <Button size="sm" variant={!spec ? "default" : "outline"} onClick={() => setSpec("")}>Todas</Button>
           {opts.map((o) => (
@@ -79,7 +89,11 @@ function SpecialistsPage() {
             </Button>
           ))}
         </div>
-        {s && list.length === 0 && <p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">No hay especialistas en esta especialidad todavía. Usa Agregar para registrar uno.</p>}
+        {s && list.length === 0 && (
+          <p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">
+            {q || spec ? `Ningún especialista coincide con la búsqueda${q ? ` “${q}”` : ""}.` : "No hay especialistas todavía. Usa Agregar para registrar uno."}
+          </p>
+        )}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((sp) => (
             <div key={sp.id} className="rounded-2xl border bg-card p-5 shadow-soft">
