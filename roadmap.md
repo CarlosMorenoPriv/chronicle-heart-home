@@ -10,3 +10,4 @@
 - [x] Editar datos del paciente (incluye tipo de documento, ej. Tarjeta de identidad)
 - [x] Peso y talla (última medición) en el panel de datos del paciente
 - [x] Grupo familiar como bloque desplegable/plegable para ocupar menos pantalla
+- [x] Buscar pacientes por nombre/apellido y especialistas por nombre/apellido/especialidad
