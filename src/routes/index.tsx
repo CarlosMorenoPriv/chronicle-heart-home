@@ -100,12 +100,30 @@ function Index() {
           />
         </div>
 
+        {s && s.patients.length > 0 && (
+          <div className="relative mb-4 max-w-sm">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              className="pl-9"
+              placeholder="Buscar paciente por nombre o apellido…"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              aria-label="Buscar paciente"
+            />
+          </div>
+        )}
+
         {s && s.patients.length === 0 && (
           <p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">Aún no hay pacientes. Agrega el primero.</p>
         )}
+        {s && s.patients.length > 0 && patients.length === 0 && (
+          <p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">
+            Ningún paciente coincide con “{q}”. Revisa el nombre o el apellido.
+          </p>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {s?.patients.map((p) => {
+          {patients.map((p) => {
             const next = p.appointments.filter((a) => !a.done && a.date >= now).sort((a, b) => a.date.localeCompare(b.date))[0];
             const specialties = new Set(p.appointments.map((a) => a.specialty));
             return (

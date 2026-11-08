@@ -53,7 +53,7 @@ function SpecialistsPage() {
   const all = s?.specialists ?? [];
   const opts = [...new Set([...DEFAULT_SPECIALTIES, ...all.map((x) => x.specialty)])].sort((a, b) => a.localeCompare(b));
   const list = (s?.specialists ?? [])
-    .filter((x) => `${x.name} ${x.specialty}`.toLowerCase().includes(q.toLowerCase()) && (!spec || x.specialty === spec))
+    .filter((x) => matchesQuery(`${x.name} ${x.specialty}`, q) && (!spec || x.specialty === spec))
     .sort((a, b) => a.specialty.localeCompare(b.specialty) || a.name.localeCompare(b.name));
 
   return (
