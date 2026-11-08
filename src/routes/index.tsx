@@ -26,7 +26,9 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const s = useStore();
+  const [q, setQ] = useState("");
   const now = new Date().toISOString();
+  const patients = (s?.patients ?? []).filter((p) => matchesQuery(p.name, q));
 
   return (
     <div className="min-h-screen">

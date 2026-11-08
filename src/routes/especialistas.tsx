@@ -6,6 +6,7 @@ import { FormDialog, type Field } from "@/components/FormDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { matchesQuery } from "@/lib/search";
 import { setState, uid, useStore, type Specialist } from "@/lib/store";
 import { DEFAULT_SPECIALTIES } from "@/lib/specialties";
 
