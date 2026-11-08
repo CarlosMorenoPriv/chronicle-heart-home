@@ -1,10 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, ChevronRight, Pill, Plus, Users } from "lucide-react";
+import { CalendarDays, ChevronRight, Pill, Plus, Search, Users } from "lucide-react";
+import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { FormDialog } from "@/components/FormDialog";
 import { DOCUMENT_TYPES } from "@/components/PatientPanel";
 import { Reminders } from "@/components/Reminders";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { matchesQuery } from "@/lib/search";
 import { age, setState, uid, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/")({

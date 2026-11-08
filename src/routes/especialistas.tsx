@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Clock, Mail, MapPin, Pencil, Phone, Plus, Stethoscope, Trash2 } from "lucide-react";
+import { Clock, Mail, MapPin, Pencil, Phone, Plus, Search, Stethoscope, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { FormDialog, type Field } from "@/components/FormDialog";
