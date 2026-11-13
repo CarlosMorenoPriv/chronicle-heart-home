@@ -1,5 +1,5 @@
-import { AlertTriangle, CalendarHeart, Droplet, HeartPulse, IdCard, Pencil, Phone, Ruler, Scale, Siren } from "lucide-react";
-import type { ReactNode } from "react";
+import { AlertTriangle, CalendarHeart, Camera, Droplet, HeartPulse, IdCard, Pencil, Phone, Ruler, Scale, Siren, Trash2 } from "lucide-react";
+import { useRef, type ReactNode } from "react";
 import { FormDialog } from "@/components/FormDialog";
 import { Button } from "@/components/ui/button";
 import { age, lastMeasurement, RELATIONSHIPS, uid, updatePatient, type Family, type Patient } from "@/lib/store";
@@ -10,6 +10,28 @@ export const DOCUMENT_TYPES = ["Registro civil", "Tarjeta de identidad", "Cédul
 const fmtBirth = (d: string) => new Date(d + "T12:00").toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
 const fmtShort = (d: string) => new Date(d.length === 10 ? d + "T12:00" : d).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" });
 const today = () => new Date().toISOString().slice(0, 10);
+
+/** Reduce la imagen a máx. 256px y la devuelve como data URL JPEG para guardarla en el dispositivo. */
+function fileToPhoto(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, 256 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("No se pudo leer la imagen"));
+    };
+    img.src = url;
+  });
+}
 
 function Box({ icon, label, value, tone }: { icon: ReactNode; label: string; value: string; tone: "plain" | "primary" | "danger" | "warn" }) {
   const cls = {
@@ -34,10 +56,36 @@ export function PatientPanel({ p, families = [] }: { p: Patient; families?: Fami
   const fam = families.find((f) => f.id === p.familyId);
   const familyOptions = ["Ninguno", ...families.map((f) => `${f.name} · ${f.id}`)];
   const last = lastMeasurement(p);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const pickPhoto = () => fileRef.current?.click();
+  const onPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const photo = await fileToPhoto(file);
+    updatePatient(p.id, (x) => ({ ...x, photo }));
+  };
   return (
     <section className="mb-4 overflow-hidden rounded-3xl border bg-card shadow-soft">
       <div className="flex flex-wrap items-center gap-4 bg-hero p-6 text-primary-foreground">
-        <span className="grid size-16 place-items-center rounded-2xl bg-primary-foreground/20 font-display text-2xl font-semibold">{initials}</span>
+        <div className="relative shrink-0">
+          {p.photo ? (
+            <img src={p.photo} alt={`Foto de ${p.name}`} className="size-20 rounded-2xl object-cover" />
+          ) : (
+            <span className="grid size-20 place-items-center rounded-2xl bg-primary-foreground/20 font-display text-2xl font-semibold">{initials}</span>
+          )}
+          <input ref={fileRef} type="file" accept="image/*" className="hidden" aria-label="Elegir fotografía" onChange={onPhoto} />
+          <div className="absolute -bottom-2 -right-2 flex gap-1">
+            <Button type="button" size="icon" variant="secondary" className="size-7 rounded-full" aria-label={p.photo ? "Cambiar fotografía" : "Agregar fotografía"} onClick={pickPhoto}>
+              <Camera className="size-3.5" />
+            </Button>
+            {p.photo && (
+              <Button type="button" size="icon" variant="secondary" className="size-7 rounded-full" aria-label="Quitar fotografía" onClick={() => updatePatient(p.id, (x) => ({ ...x, photo: undefined }))}>
+                <Trash2 className="size-3.5" />
+              </Button>
+            )}
+          </div>
+        </div>
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold md:text-3xl">{p.name}</h1>
           <p className="opacity-90">

@@ -20,6 +20,8 @@ export type Patient = {
   name: string;
   birthDate: string;
   sex: "F" | "M";
+  /** Foto del paciente como data URL (imagen reducida, guardada en el dispositivo). */
+  photo?: string;
   bloodType?: string;
   allergies?: string;
   documentType?: string;
