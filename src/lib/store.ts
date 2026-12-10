@@ -4,7 +4,7 @@ export type Role = "paciente" | "especialista";
 export type Author = { role: Role; name: string; specialty?: string };
 
 export type Appointment = { id: string; date: string; specialist: string; specialty: string; reason: string; notes?: string; done?: boolean };
-export type Medication = { id: string; name: string; dose: string; frequency: string; prescribedBy: string; specialty: string; start: string; end?: string; active: boolean };
+export type Medication = { id: string; name: string; dose: string; frequency: string; prescribedBy: string; specialty: string; start: string; end?: string; active: boolean; consultationId?: string; instructions?: string; schedule?: { mode: "interval" | "needed"; firstDose: string; intervalHours: number }; taken?: Record<string, string> };
 export type Recommendation = { id: string; date: string; text: string; author: Author };
 export type Diet = { id: string; date: string; title: string; details: string; author: Author };
 export type Measurement = { id: string; date: string; weight: number; height: number };

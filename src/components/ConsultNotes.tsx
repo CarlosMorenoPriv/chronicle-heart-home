@@ -9,13 +9,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { summarizeConsultFn } from "@/lib/consult-ai.functions";
-import { uid, updatePatient, type Author, type Consultation, type FollowUpTask, type Patient } from "@/lib/store";
+import { MedicationDialog } from "@/components/MedicationDialog";
+import { uid, updatePatient, useStore, type Author, type Consultation, type FollowUpTask, type Patient } from "@/lib/store";
 
 type Draft = Omit<Consultation, "id" | "date" | "author" | "notes" | "specialty">;
 const emptyDraft: Draft = { reason: "", findings: "", diagnosis: "", plan: "", tasks: [] };
 const fmt = (d: string) => new Date(d + "T12:00").toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" });
 
 export function ConsultNotes({ p, user }: { p: Patient; user: Author }) {
+  const s = useStore();
   const up = (fn: (p: Patient) => Patient) => updatePatient(p.id, fn);
   const list = [...p.consultations].sort((a, b) => b.date.localeCompare(a.date));
   return (
@@ -49,6 +51,8 @@ export function ConsultNotes({ p, user }: { p: Patient; user: Author }) {
                 <Item label="Diagnóstico" value={c.diagnosis} />
                 <Item label="Plan" value={c.plan} />
               </dl>
+              {s && <MedicationDialog s={{ ...s, user: { ...c.author, specialty: c.specialty } }} patientId={p.id} consultationId={c.id} trigger={<Button size="sm" variant="outline"><Plus className="size-4" /> Recetar medicamento</Button>} />}
+              {p.medications.filter((m) => m.consultationId === c.id).map((m) => <p key={m.id} className="text-sm text-muted-foreground">Receta: {m.name} · {m.dose} · {m.frequency}</p>)}
               {c.tasks.length > 0 && (
                 <ul className="space-y-1">
                   {c.tasks.map((t) => (

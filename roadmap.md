@@ -13,3 +13,4 @@
 - [x] Buscar pacientes por nombre/apellido y especialistas por nombre/apellido/especialidad
 - [x] Fotografía del paciente en el panel de datos (agregar, cambiar, quitar)
 - [ ] Actualizar y mostrar la ficha de Juan Martin Moreno Alvarez (datos viven en el navegador del usuario)
+- [x] Módulo unificado de medicamentos, recetas desde la ficha y consultas, horarios y registro de tomas

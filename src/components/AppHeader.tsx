@@ -17,15 +17,15 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b bg-card/85 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
         <Link to="/" className="flex items-center gap-2">
           <span className="grid size-9 place-items-center rounded-xl bg-hero text-primary-foreground">
             <HeartPulse className="size-5" />
           </span>
           <span className="font-display text-lg font-semibold">Salud Compartida</span>
         </Link>
-        <nav className="hidden items-center gap-1 text-sm sm:flex">
-          {([["/", "Pacientes"], ["/agenda", "Agenda"], ["/calendario", "Calendario"], ["/especialistas", "Especialistas"]] as const).map(([to, label]) => (
+        <nav className="order-last flex w-full items-center gap-1 overflow-x-auto text-sm lg:order-none lg:w-auto">
+          {([["/", "Pacientes"], ["/agenda", "Agenda"], ["/calendario", "Calendario"], ["/especialistas", "Especialistas"], ["/medicamentos", "Medicamentos"]] as const).map(([to, label]) => (
             <Link key={to} to={to} activeOptions={{ exact: true }} className="rounded-lg px-3 py-1.5 text-muted-foreground hover:text-primary" activeProps={{ className: "bg-accent text-accent-foreground" }}>
               {label}
             </Link>

@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Activity, ArrowLeft, CalendarDays, Check, ClipboardCheck, Lightbulb, Plus, Pill, Ruler, Salad, Stethoscope, Trash2 } from "lucide-react";
+import { Activity, ArrowLeft, CalendarDays, Check, ClipboardCheck, Lightbulb, Plus, Ruler, Salad, Stethoscope, Trash2 } from "lucide-react";
 import { parseSpecialistOption, specialistOption } from "@/lib/specialists";
 import { ConsultNotes } from "@/components/ConsultNotes";
 import { FamilyCard } from "@/components/FamilyCard";
 import { PatientPanel } from "@/components/PatientPanel";
+import { MedicationModule } from "@/components/MedicationModule";
 import { Reminders } from "@/components/Reminders";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useMemo, useState, type ReactNode } from "react";
@@ -114,44 +115,7 @@ function PatientPage() {
             </Section>
           </TabsContent>
 
-          <TabsContent value="meds">
-            <Section
-              title="Medicamentos"
-              icon={<Pill className="size-5" />}
-              action={
-                <FormDialog
-                  title="Nuevo medicamento"
-                  trigger={<AddBtn />}
-                  fields={[
-                    { name: "name", label: "Medicamento", required: true },
-                    { name: "dose", label: "Dosis", required: true, placeholder: "500 mg" },
-                    { name: "frequency", label: "Frecuencia", required: true, placeholder: "Cada 8 horas" },
-                    { name: "prescribedBy", label: "Recetado por", required: true, defaultValue: u.role === "especialista" ? u.name : "" },
-                    { name: "specialty", label: "Especialidad", required: true, defaultValue: u.specialty ?? "" },
-                    { name: "start", label: "Inicio", type: "date", required: true, defaultValue: today() },
-                    { name: "end", label: "Fin (opcional)", type: "date" },
-                  ]}
-                  onSubmit={(v) => up((x) => ({ ...x, medications: [...x.medications, { id: uid(), name: v.name, dose: v.dose, frequency: v.frequency, prescribedBy: v.prescribedBy, specialty: v.specialty, start: v.start, end: v.end || undefined, active: true }] }))}
-                />
-              }
-            >
-              {[...p.medications].sort((a, b) => Number(b.active) - Number(a.active)).map((m) => (
-                <Row
-                  key={m.id}
-                  muted={!m.active}
-                  title={`${m.name} · ${m.dose}`}
-                  meta={`${m.frequency} · desde ${fmt(m.start)}${m.end ? " hasta " + fmt(m.end) : ""} · ${m.prescribedBy}`}
-                  tag={m.specialty}
-                  extra={
-                    <Button size="sm" variant="outline" onClick={() => up((x) => ({ ...x, medications: x.medications.map((y) => (y.id === m.id ? { ...y, active: !y.active } : y)) }))}>
-                      {m.active ? "Suspender" : "Reactivar"}
-                    </Button>
-                  }
-                  onDelete={() => up((x) => ({ ...x, medications: x.medications.filter((y) => y.id !== m.id) }))}
-                />
-              ))}
-            </Section>
-          </TabsContent>
+          <TabsContent value="meds"><MedicationModule s={s} patientId={p.id} /></TabsContent>
 
           <TabsContent value="recs">
             <Section
