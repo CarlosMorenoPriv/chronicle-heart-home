@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { HeartPulse, Stethoscope, User } from "lucide-react";
+import { AlertCircle, Check, HeartPulse, Loader2, LogOut, Stethoscope, Upload, User } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { setState, useStore, type Role } from "@/lib/store";
+import { hasUnsavedChanges, setState, useStore, useSyncStatus, type Role } from "@/lib/store";
+import { supabase } from "@/lib/supabase";
 
 export function AppHeader() {
   const s = useStore();
@@ -31,6 +32,11 @@ export function AppHeader() {
             </Link>
           ))}
         </nav>
+        <div className="flex items-center gap-2">
+        <SyncBadge />
+        <Button asChild variant="ghost" size="icon" aria-label="Importar datos" title="Importar datos">
+          <Link to="/importar"><Upload className="size-4" /></Link>
+        </Button>
         <Dialog
           open={open}
           onOpenChange={(o) => {
@@ -80,7 +86,28 @@ export function AppHeader() {
             </Button>
           </DialogContent>
         </Dialog>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Cerrar sesión"
+          title="Cerrar sesión"
+          onClick={() => {
+            if (hasUnsavedChanges() && !confirm("Hay cambios que aún no se guardan. ¿Cerrar sesión de todos modos?")) return;
+            void supabase().auth.signOut();
+          }}
+        >
+          <LogOut className="size-4" />
+        </Button>
+        </div>
       </div>
     </header>
   );
+}
+
+function SyncBadge() {
+  const status = useSyncStatus();
+  if (status === "saving") return <span className="flex items-center gap-1 text-xs text-muted-foreground"><Loader2 className="size-3 animate-spin" /> Guardando…</span>;
+  if (status === "error") return <span className="flex items-center gap-1 text-xs text-destructive" title="Se reintenta automáticamente"><AlertCircle className="size-3" /> Sin guardar, reintentando</span>;
+  if (status === "saved") return <span className="flex items-center gap-1 text-xs text-muted-foreground"><Check className="size-3" /> Guardado</span>;
+  return null;
 }
