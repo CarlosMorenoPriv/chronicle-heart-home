@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react";
+import { diffRows, emptyRows, fromRows, TABLES, toRows, type Row, type Rows, type Table } from "@/lib/db";
+import { supabase } from "@/lib/supabase";
 
 export type Role = "paciente" | "especialista";
 export type Author = { role: Role; name: string; specialty?: string };
@@ -112,25 +114,142 @@ const seed: State = {
   ],
 };
 
+/** Where the pre-database version kept everything in the browser; read only to import it. */
+export const LEGACY_KEY = KEY;
+export const sampleState = seed;
+
+// The app works on one in-memory State, loaded from Supabase after login. Every change
+// is shown at once and then saved: only the rows that differ from the database are sent.
 let state: State | null = null;
+let userId: string | null = null;
+let synced: Rows = emptyRows();
+let saving = false;
+let pending = false;
+let retry: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
 
-function load(): State {
-  if (state) return state;
-  try {
-    const raw = localStorage.getItem(KEY);
-    state = raw ? normalize(JSON.parse(raw) as Partial<State>) : seed;
-  } catch {
-    state = seed;
-  }
-  return state;
+export type SyncStatus = "idle" | "saving" | "saved" | "error";
+let status: SyncStatus = "idle";
+const statusListeners = new Set<() => void>();
+function setStatus(s: SyncStatus) {
+  status = s;
+  statusListeners.forEach((l) => l());
 }
 
-export function setState(fn: (s: State) => State) {
-  state = fn(load());
-  localStorage.setItem(KEY, JSON.stringify(state));
-  listeners.forEach((l) => l());
+const notify = () => listeners.forEach((l) => l());
+
+/** Supabase returns at most 1000 rows per request, so read each table in pages. */
+async function fetchTable(table: Table, uid: string): Promise<Row[]> {
+  const out: Row[] = [];
+  for (let from = 0; ; from += 1000) {
+    let q = supabase().from(table).select("*").order("id").range(from, from + 999);
+    if (table === "profiles") q = q.eq("id", uid);
+    const { data, error } = await q;
+    if (error) throw error;
+    out.push(...(data as Row[]));
+    if (data.length < 1000) return out;
+  }
 }
+
+/** Loads everything for the signed-in user. Throws if the database can't be read. */
+export async function loadStore(uid: string, fallbackName: string) {
+  const tables = await Promise.all(TABLES.map((t) => fetchTable(t, uid)));
+  const rows = Object.fromEntries(TABLES.map((t, i) => [t, tables[i]])) as Rows;
+  state = fromRows(rows, fallbackName);
+  userId = uid;
+  // Compare future changes against the app's own shape of what was loaded, so nothing
+  // is re-sent just because the database fills in columns the app doesn't use.
+  synced = toRows(state, uid);
+  if (!rows.profiles.length) synced.profiles = [];
+  notify();
+  if (!rows.profiles.length) void save();
+}
+
+export function clearStore() {
+  state = null;
+  userId = null;
+  synced = emptyRows();
+  clearTimeout(retry);
+  setStatus("idle");
+  notify();
+}
+
+async function save() {
+  if (!state || !userId) return;
+  if (saving) {
+    pending = true;
+    return;
+  }
+  saving = true;
+  pending = false;
+  clearTimeout(retry);
+  setStatus("saving");
+  const next = toRows(state, userId);
+  const plan = diffRows(synced, next);
+  try {
+    for (const [table, rows] of plan.upserts) {
+      for (let i = 0; i < rows.length; i += 500) {
+        const { error } = await supabase().from(table).upsert(rows.slice(i, i + 500));
+        if (error) throw error;
+      }
+    }
+    for (const [table, ids] of plan.deletes) {
+      const { error } = await supabase().from(table).delete().in("id", ids);
+      if (error) throw error;
+    }
+    synced = next;
+    setStatus("saved");
+  } catch (e) {
+    console.error("No se pudieron guardar los cambios", e);
+    setStatus("error");
+    // Nothing is lost: the next attempt sends everything that still differs.
+    retry = setTimeout(() => void save(), 5000);
+  } finally {
+    saving = false;
+  }
+  if (pending) void save();
+}
+
+/** True while some change hasn't reached the database yet. */
+export const hasUnsavedChanges = () => saving || pending || status === "error";
+
+export function setState(fn: (s: State) => State) {
+  if (!state) return;
+  state = fn(state);
+  notify();
+  void save();
+}
+
+/**
+ * Adds data saved by the browser-only version. Patients, families and specialists with
+ * the same id are replaced by the imported copy; everything else already here is kept.
+ */
+export function importState(raw: Partial<State>) {
+  const data = normalize({ ...raw, specialists: raw.specialists ?? [] });
+  const merge = <T extends { id: string }>(current: T[], incoming: T[]) => {
+    const ids = new Set(incoming.map((x) => x.id));
+    return [...current.filter((x) => !ids.has(x.id)), ...incoming];
+  };
+  setState((s) => ({
+    ...s,
+    families: merge(s.families, data.families),
+    specialists: merge(s.specialists, data.specialists),
+    patients: merge(s.patients, data.patients),
+  }));
+}
+
+export function useSyncStatus(): SyncStatus {
+  return useSyncExternalStore(
+    (l) => {
+      statusListeners.add(l);
+      return () => statusListeners.delete(l);
+    },
+    () => status,
+    () => "idle",
+  );
+}
+
+const load = () => state;
 
 export function updatePatient(id: string, fn: (p: Patient) => Patient) {
   setState((s) => ({ ...s, patients: s.patients.map((p) => (p.id === id ? fn(p) : p)) }));
@@ -141,7 +260,7 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 
-/** Returns null during server render / hydration, then the saved data. */
+/** Returns null during server render, before login and while loading; then the data. */
 export function useStore(): State | null {
   return useSyncExternalStore(subscribe, load, () => null);
 }
